@@ -134,7 +134,7 @@ async function startServer() {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       const { data: user, error } = await supabase.from("users")
-        .select("id, username, email, name, role, photoUrl")
+        .select("id, username, email, name, role, photoUrl:photo_url")
         .eq("id", decoded.id)
         .single();
       
@@ -176,7 +176,7 @@ async function startServer() {
   app.get("/api/users", isAdmin, async (req, res) => {
     try {
       const { data: users, error } = await supabase.from("users")
-        .select("id, username, email, name, role, last_active, city, age, photoUrl");
+        .select("id, username, email, name, role, last_active, city, age, photoUrl:photo_url");
       
       if (error) throw error;
       res.json({ users: users || [] });
@@ -188,7 +188,11 @@ async function startServer() {
 
   app.patch("/api/users/:id", isAdmin, async (req, res) => {
     const { id } = req.params;
-    const updateData = req.body;
+    const updateData = { ...req.body };
+    if (updateData.photoUrl !== undefined) {
+      updateData.photo_url = updateData.photoUrl;
+      delete updateData.photoUrl;
+    }
     try {
       const { error } = await supabase.from("users").update(updateData).eq("id", id);
       if (error) throw error;
@@ -590,7 +594,7 @@ async function startServer() {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       const { name, username, email, password, city, age, photoUrl } = req.body;
 
-      const updateData: any = { name, username, email, city, age, photoUrl };
+      const updateData: any = { name, username, email, city, age, photo_url: photoUrl };
       if (password) updateData.password = bcrypt.hashSync(password, 10);
 
       const { error } = await supabase.from("users").update(updateData).eq("id", decoded.id);
