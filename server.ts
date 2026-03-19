@@ -202,6 +202,24 @@ async function startServer() {
     }
   });
 
+  app.delete("/api/users/:id", isAdmin, async (req: any, res) => {
+    const { id } = req.params;
+    const adminId = req.user.id;
+
+    if (Number(id) === adminId) {
+      return res.status(400).json({ error: "Você não pode excluir sua própria conta" });
+    }
+
+    try {
+      const { error } = await supabase.from("users").delete().eq("id", id);
+      if (error) throw error;
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Erro ao excluir usuário:", error);
+      res.status(500).json({ error: "Erro ao excluir usuário" });
+    }
+  });
+
   // Artist management routes
   app.get("/api/artists", async (req, res) => {
     try {

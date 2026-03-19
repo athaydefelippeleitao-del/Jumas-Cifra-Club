@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User as UserIcon, Shield, ShieldAlert, Loader2, Edit2, Check, Mail, MapPin, Calendar, Camera } from 'lucide-react';
+import { X, User as UserIcon, Shield, ShieldAlert, Loader2, Edit2, Check, Mail, MapPin, Calendar, Camera, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface User {
@@ -107,6 +107,28 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
       console.error('Failed to update user', error);
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleDelete = async (user: User) => {
+    if (window.confirm(`Tem certeza que deseja excluir permanentemente o usuário "${user.name}"?`)) {
+      setUpdatingId(user.id);
+      try {
+        const res = await fetch(`/api/users/${user.id}`, {
+          method: 'DELETE'
+        });
+        if (res.ok) {
+          setUsers(users.filter(u => u.id !== user.id));
+        } else {
+          const data = await res.json();
+          alert(data.error || 'Erro ao excluir usuário');
+        }
+      } catch (error) {
+        console.error('Failed to delete user', error);
+        alert('Erro ao excluir usuário. Tente novamente.');
+      } finally {
+        setUpdatingId(null);
+      }
     }
   };
 
@@ -363,6 +385,18 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                                   <ShieldAlert size={20} />
                                 ) : (
                                   <Shield size={20} />
+                                )}
+                              </button>
+                              <button
+                                onClick={() => handleDelete(user)}
+                                disabled={updatingId === user.id}
+                                className="p-2 text-text-secondary hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                                title="Excluir usuário"
+                              >
+                                {updatingId === user.id ? (
+                                  <Loader2 className="animate-spin" size={20} />
+                                ) : (
+                                  <Trash2 size={20} />
                                 )}
                               </button>
                             </div>
