@@ -175,10 +175,18 @@ async function startServer() {
   // User management routes
   app.get("/api/users", isAdmin, async (req, res) => {
     try {
-      const { data: users } = await supabase.from("users")
+      const { data: users, error } = await supabase.from("users")
         .select("id, username, email, name, role, last_active, city, age, photoUrl");
+      
+      if (error) {
+        console.error("Erro Supabase Usuarios:", error);
+        return res.status(500).json({ error: "Erro ao buscar usuários do banco" });
+      }
+      
+      console.log("Usuarios encontrados:", users?.length || 0);
       res.json({ users: users || [] });
     } catch (error) {
+      console.error("Erro interno /api/users:", error);
       res.status(500).json({ error: "Erro ao buscar usuários" });
     }
   });
