@@ -54,7 +54,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
       const res = await fetch('/api/users');
       if (res.ok) {
         const data = await res.json();
-        setUsers(data.users);
+        setUsers(data.users || []);
       }
     } catch (error) {
       console.error('Failed to fetch users', error);

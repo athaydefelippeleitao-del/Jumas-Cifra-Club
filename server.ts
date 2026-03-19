@@ -177,7 +177,7 @@ async function startServer() {
     try {
       const { data: users } = await supabase.from("users")
         .select("id, username, email, name, role, last_active, city, age, photoUrl");
-      res.json({ users });
+      res.json({ users: users || [] });
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar usuários" });
     }
