@@ -65,7 +65,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
 
   const isOnline = (lastActive: string) => {
     if (!lastActive) return false;
-    const lastActiveDate = new Date(lastActive + 'Z'); // SQLite timestamp is UTC
+    const lastActiveDate = new Date(lastActive);
     const now = new Date();
     const diffInMinutes = (now.getTime() - lastActiveDate.getTime()) / (1000 * 60);
     return diffInMinutes < 5;
@@ -73,7 +73,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
 
   const formatLastActive = (lastActive: string) => {
     if (!lastActive) return 'Nunca';
-    const lastActiveDate = new Date(lastActive + 'Z');
+    const lastActiveDate = new Date(lastActive);
     const now = new Date();
     const diffInMinutes = Math.floor((now.getTime() - lastActiveDate.getTime()) / (1000 * 60));
     
