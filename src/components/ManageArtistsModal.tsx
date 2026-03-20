@@ -122,7 +122,14 @@ export const ManageArtistsModal: React.FC<ManageArtistsModalProps> = ({
       if (res.ok) {
         onUpdateArtists(artists.filter(a => a.id !== id));
         // Remove artist from songs
-        const updatedSongs = songs.map(s => s.artistId === id ? { ...s, artistId: null } : s);
+        const updatedSongs = songs.map(s => {
+          const newArtistIds = s.artistIds?.filter((aid: string) => aid !== id) || [];
+          return { 
+            ...s, 
+            artistId: s.artistId === id ? null : s.artistId,
+            artistIds: newArtistIds
+          };
+        });
         onUpdateSongs(updatedSongs);
       }
     } catch (error) {

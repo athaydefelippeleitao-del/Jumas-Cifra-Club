@@ -18,7 +18,8 @@ interface AddSongModalProps {
     content_lyrics?: string;
     songbookId: string; 
     isFavorite?: boolean; 
-    artistId?: string; 
+    artistId?: string; // Keep for compatibility if needed elsewhere, but mainly use artistIds
+    artistIds?: string[];
     imageUrl?: string; 
     videoUrl?: string;
     videoUrls?: string[];
@@ -40,7 +41,7 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
   const [contentLyrics, setContentLyrics] = useState('');
   const [activeTab, setActiveTab] = useState<'principal' | 'simplified' | 'lyrics'>('principal');
   const [songbookId, setSongbookId] = useState(activeSongbookId);
-  const [artistId, setArtistId] = useState('');
+  const [artistIds, setArtistIds] = useState<string[]>([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
@@ -122,8 +123,8 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
         // Try to match artist if provided
         if (result.artist && artists.length > 0) {
           const matchedArtist = artists.find(a => a.name.toLowerCase().includes(result.artist.toLowerCase()) || result.artist.toLowerCase().includes(a.name.toLowerCase()));
-          if (matchedArtist) {
-            setArtistId(matchedArtist.id);
+          if (matchedArtist && !artistIds.includes(matchedArtist.id)) {
+            setArtistIds(prev => [...prev, matchedArtist.id]);
           }
         }
       }
@@ -158,7 +159,7 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
         setContentSimplified(editData.content_simplified || '');
         setContentLyrics(editData.content_lyrics || '');
         setSongbookId(editData.songbookId || activeSongbookId);
-        setArtistId(editData.artistId || '');
+        setArtistIds(editData.artistIds || (editData.artistId ? [editData.artistId] : []));
         setIsFavorite(editData.isFavorite || false);
         setImageUrl(editData.imageUrl || '');
         setVideoUrl('');
@@ -176,7 +177,7 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
         setContentSimplified('');
         setContentLyrics('');
         setNewCategory('');
-        setArtistId('');
+        setArtistIds([]);
         setIsFavorite(false);
         setImageUrl('');
         setVideoUrl('');
@@ -215,7 +216,8 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
       content_lyrics: contentLyrics || null,
       songbookId,
       isFavorite,
-      artistId: artistId || null,
+      artistIds,
+      artistId: artistIds.length > 0 ? artistIds[0] : null, // Fallback for legacy
       imageUrl: imageUrl || null,
       videoUrl: videoUrls.length > 0 ? videoUrls[0] : null,
       videoUrls: videoUrls.length > 0 ? videoUrls : undefined
@@ -229,7 +231,7 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
     setContentLyrics('');
     setCategory(categories[0] || '');
     setNewCategory('');
-    setArtistId('');
+    setArtistIds([]);
     setIsFavorite(false);
     setImageUrl('');
     setVideoUrl('');
@@ -364,16 +366,33 @@ export const AddSongModal: React.FC<AddSongModalProps> = ({ isOpen, onClose, onA
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-text-secondary mb-1.5">Artista (Opcional)</label>
-                <select 
-                  value={artistId} 
-                  onChange={e => setArtistId(e.target.value)} 
-                  className="w-full bg-bg-secondary border border-border-color text-text-primary rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all appearance-none"
-                >
-                  <option value="">Nenhum artista selecionado</option>
-                  {artists.map((a, index) => <option key={`${a.id}-${index}`} value={a.id}>{a.name}</option>)}
-                </select>
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-text-secondary">Artistas</label>
+                <div className="flex flex-wrap gap-2">
+                  {artists.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => {
+                        if (artistIds.includes(a.id)) {
+                          setArtistIds(artistIds.filter(id => id !== a.id));
+                        } else {
+                          setArtistIds([...artistIds, a.id]);
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-sm font-bold transition-all border ${
+                        artistIds.includes(a.id)
+                          ? 'bg-jumas-green text-white border-jumas-green shadow-md shadow-jumas-green/20'
+                          : 'bg-bg-secondary text-text-secondary border-border-color hover:border-jumas-green/50'
+                      }`}
+                    >
+                      {a.name}
+                    </button>
+                  ))}
+                  {artists.length === 0 && (
+                    <div className="text-xs text-text-secondary italic">Nenhum artista cadastrado.</div>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-3">

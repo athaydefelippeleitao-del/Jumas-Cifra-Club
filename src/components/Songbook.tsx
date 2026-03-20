@@ -1372,7 +1372,9 @@ export const Songbook: React.FC = () => {
                             <ShieldCheck size={14} className="text-blue-500 flex-shrink-0" />
                           </div>
                           <span className="block text-xs text-text-secondary truncate mt-0.5">
-                            {artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido'}
+                            {song.artistIds && song.artistIds.length > 0 
+                              ? song.artistIds.map((aid: string) => artists.find(a => a.id === aid)?.name).filter(Boolean).join(', ')
+                              : (artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido')}
                           </span>
                         </div>
                       </button>
@@ -1458,7 +1460,9 @@ export const Songbook: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <span className="block text-sm md:text-base font-bold text-text-primary truncate">{song.title}</span>
                         <span className="block text-xs text-text-secondary truncate mt-0.5">
-                          {artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido'} • {song.category}
+                          {song.artistIds && song.artistIds.length > 0 
+                            ? song.artistIds.map((aid: string) => artists.find(a => a.id === aid)?.name).filter(Boolean).join(', ')
+                            : (artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido')} • {song.category}
                         </span>
                       </div>
                     </button>
@@ -1590,7 +1594,9 @@ export const Songbook: React.FC = () => {
                         #{selectedSong.number}
                       </span>
                       <span className="text-[10px] md:text-xs text-text-secondary font-bold uppercase tracking-widest truncate">
-                        {artists.find(a => a.id === selectedSong.artistId)?.name || 'Artista desconhecido'} • {selectedSong.category}
+                        {selectedSong.artistIds && selectedSong.artistIds.length > 0 
+                          ? selectedSong.artistIds.map((aid: string) => artists.find(a => a.id === aid)?.name).filter(Boolean).join(', ')
+                          : (artists.find(a => a.id === selectedSong.artistId)?.name || 'Artista desconhecido')} • {selectedSong.category}
                       </span>
                     </div>
                     <h2 className="font-bold text-base md:text-2xl text-text-primary tracking-tight truncate">{selectedSong.title}</h2>
@@ -1874,9 +1880,15 @@ export const Songbook: React.FC = () => {
                       Músicas de {selectedArtistProfile.name}
                     </h3>
                     <div className="bg-bg-elevated rounded-3xl border border-border-color overflow-hidden shadow-sm">
-                      {songs.filter(s => s.artistId?.toString() === selectedArtistProfile.id.toString()).length > 0 ? (
+                      {songs.filter(s => 
+                        s.artistIds?.includes(selectedArtistProfile.id) || 
+                        s.artistId?.toString() === selectedArtistProfile.id.toString()
+                      ).length > 0 ? (
                         <ul className="divide-y divide-border-color">
-                          {songs.filter(s => s.artistId?.toString() === selectedArtistProfile.id.toString()).map((song, index) => (
+                          {songs.filter(s => 
+                            s.artistIds?.includes(selectedArtistProfile.id) || 
+                            s.artistId?.toString() === selectedArtistProfile.id.toString()
+                          ).map((song, index) => (
                             <li key={`${song.id}-${index}`}>
                               <button
                                 onClick={() => {

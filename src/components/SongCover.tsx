@@ -38,7 +38,7 @@ export function SongCover({ song, artist, className = "w-12 h-12 rounded-xl", ic
         : spotifyThumb)
     : null;
 
-  const finalImageUrl = videoThumbnail || song?.imageUrl || artist?.photoUrl;
+  const finalImageUrl = videoThumbnail || song?.imageUrl;
 
   return (
     <div className={`${className} bg-bg-secondary overflow-hidden flex-shrink-0 border border-border-color shadow-sm relative`}>

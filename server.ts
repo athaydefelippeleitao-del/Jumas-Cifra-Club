@@ -361,7 +361,8 @@ async function startServer() {
     }
 
     try {
-      const { data: songs, error } = await supabase.from("songs").select("*");
+      const { data: songs, error } = await supabase.from("songs")
+        .select("*, song_artists(artistId)");
       if (error) throw error;
 
       let favorites: any[] = [];
@@ -373,7 +374,8 @@ async function startServer() {
       const transformedSongs = songs.map(song => ({
         ...song,
         isFavorite: favorites.includes(song.id) ? 1 : 0,
-        videoUrls: song.videoUrls || []
+        videoUrls: song.videoUrls || [],
+        artistIds: song.song_artists?.map((sa: any) => sa.artistId) || (song.artistId ? [song.artistId] : [])
       }));
       
       res.json({ songs: transformedSongs });
@@ -424,11 +426,29 @@ async function startServer() {
   app.post("/api/songs", isAdmin, async (req, res) => {
     try {
       const songData = { ...req.body };
+      const artistIds = songData.artistIds || [];
+      delete songData.artistIds;
+      
       songData.isFavorite = songData.isFavorite ? 1 : 0;
       const { data: song, error } = await supabase.from("songs").insert([songData]).select().single();
       if (error) throw error;
-      res.json({ song: { ...song, isFavorite: !!song.isFavorite, videoUrls: song.videoUrls || [] } });
+
+      if (artistIds.length > 0) {
+        await supabase.from("song_artists").insert(
+          artistIds.map((aid: number) => ({ songId: song.id, artistId: aid }))
+        );
+      }
+
+      res.json({ 
+        song: { 
+          ...song, 
+          isFavorite: !!song.isFavorite, 
+          videoUrls: song.videoUrls || [],
+          artistIds: artistIds
+        } 
+      });
     } catch (error) {
+      console.error("Erro ao criar música:", error);
       res.status(500).json({ error: "Erro ao criar música" });
     }
   });
@@ -436,13 +456,25 @@ async function startServer() {
   app.patch("/api/songs/:id", isAdmin, async (req, res) => {
     const { id } = req.params;
     const updates = { ...req.body };
+    const artistIds = updates.artistIds;
     delete updates.id;
+    delete updates.artistIds;
     
     if (updates.isFavorite !== undefined) updates.isFavorite = updates.isFavorite ? 1 : 0;
 
     try {
       const { error } = await supabase.from("songs").update(updates).eq("id", id);
       if (error) throw error;
+
+      if (artistIds !== undefined) {
+        await supabase.from("song_artists").delete().eq("songId", id);
+        if (artistIds.length > 0) {
+          await supabase.from("song_artists").insert(
+            artistIds.map((aid: number) => ({ songId: parseInt(id, 10), artistId: aid }))
+          );
+        }
+      }
+
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Erro ao atualizar música" });
