@@ -143,7 +143,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
         <span key={index}>
           {words.map((word, wIndex) => {
             const cleanWord = word.replace(/<[^>]*>?/gm, '');
-            const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(cleanWord);
+            const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|M|maj)?[0-9\+\-Mmaj]*(?:\([^)]+\))?(?:\/[A-G][#b]?[m]?)?$/i.test(cleanWord);
             if (isChord) {
               return (
                 <span 
