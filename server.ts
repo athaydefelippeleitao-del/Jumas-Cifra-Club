@@ -224,7 +224,12 @@ async function startServer() {
   app.get("/api/artists", async (req, res) => {
     try {
       const { data: artists } = await supabase.from("artists").select("*");
-      res.json({ artists });
+      const transformedArtists = (artists || []).map(a => ({
+        ...a,
+        id: a.id.toString(),
+        photoUrl: a.photourl
+      }));
+      res.json({ artists: transformedArtists });
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar artistas" });
     }
@@ -232,9 +237,14 @@ async function startServer() {
 
   app.post("/api/artists", isAdmin, async (req, res) => {
     try {
-      const { data: artist, error } = await supabase.from("artists").insert([req.body]).select().single();
+      const artistData = { ...req.body };
+      if (artistData.photoUrl !== undefined) {
+        artistData.photourl = artistData.photoUrl;
+        delete artistData.photoUrl;
+      }
+      const { data: artist, error } = await supabase.from("artists").insert([artistData]).select().single();
       if (error) throw error;
-      res.json({ artist });
+      res.json({ artist: { ...artist, id: artist.id.toString(), photoUrl: artist.photourl } });
     } catch (error) {
       res.status(500).json({ error: "Erro ao criar artista" });
     }
@@ -242,7 +252,12 @@ async function startServer() {
 
   app.put("/api/artists/:id", isAdmin, async (req, res) => {
     try {
-      const { error } = await supabase.from("artists").update(req.body).eq("id", req.params.id);
+      const updateData = { ...req.body };
+      if (updateData.photoUrl !== undefined) {
+        updateData.photourl = updateData.photoUrl;
+        delete updateData.photoUrl;
+      }
+      const { error } = await supabase.from("artists").update(updateData).eq("id", req.params.id);
       if (error) throw error;
       res.json({ success: true });
     } catch (error) {
@@ -265,7 +280,12 @@ async function startServer() {
   app.get("/api/songbooks", async (req, res) => {
     try {
       const { data: songbooks } = await supabase.from("songbooks").select("*");
-      res.json({ songbooks });
+      const transformedSongbooks = (songbooks || []).map(sb => ({
+        ...sb,
+        id: sb.id.toString(),
+        pdfUrl: sb.pdfurl
+      }));
+      res.json({ songbooks: transformedSongbooks });
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar cancioneiros" });
     }
@@ -273,17 +293,34 @@ async function startServer() {
 
   app.post("/api/songbooks", isAdmin, async (req, res) => {
     try {
-      const { data: songbook, error } = await supabase.from("songbooks").insert([req.body]).select().single();
+      const songbookData = { ...req.body };
+      delete songbookData.id; // Let Supabase generate the ID to avoid overflow
+      
+      if (songbookData.pdfUrl !== undefined) {
+        songbookData.pdfurl = songbookData.pdfUrl;
+        delete songbookData.pdfUrl;
+      }
+      
+      const { data: songbook, error } = await supabase.from("songbooks").insert([songbookData]).select().single();
       if (error) throw error;
-      res.json({ songbook });
+      res.json({ songbook: { ...songbook, id: songbook.id.toString(), pdfUrl: songbook.pdfurl } });
     } catch (error) {
+      console.error("Erro ao criar cancioneiro:", error);
       res.status(500).json({ error: "Erro ao criar cancioneiro" });
     }
   });
 
   app.patch("/api/songbooks/:id", isAdmin, async (req, res) => {
     try {
-      const { error } = await supabase.from("songbooks").update(req.body).eq("id", req.params.id);
+      const updateData = { ...req.body };
+      delete updateData.id;
+      
+      if (updateData.pdfUrl !== undefined) {
+        updateData.pdfurl = updateData.pdfUrl;
+        delete updateData.pdfUrl;
+      }
+      
+      const { error } = await supabase.from("songbooks").update(updateData).eq("id", req.params.id);
       if (error) throw error;
       res.json({ success: true });
     } catch (error) {
