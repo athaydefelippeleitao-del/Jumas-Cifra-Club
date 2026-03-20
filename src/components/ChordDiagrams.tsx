@@ -78,7 +78,31 @@ export const ChordDiagrams: React.FC<ChordDiagramsProps> = ({ chords, highlighte
       '9sus4': '9sus4',
       '11': '11',
       '13': '13',
+      // Brazilian and Jazz variations
+      '7+': 'maj7',
+      'm7+': 'mmaj7',
+      'M7+': 'maj7',
+      'm(maj7)': 'mmaj7',
+      '(maj7)': 'maj7',
+      'm7M': 'mmaj7',
+      '7M': 'maj7',
     };
+
+    const CUSTOM_CHORDS: Record<string, any> = {
+      'Am7+': {
+        frets: [-1, 0, 2, 1, 1, 0],
+        fingers: [0, 0, 2, 1, 1, 0]
+      },
+      'Am7M': {
+        frets: [-1, 0, 2, 1, 1, 0],
+        fingers: [0, 0, 2, 1, 1, 0]
+      }
+    };
+
+    // Check custom chords first
+    if (CUSTOM_CHORDS[chordName]) {
+      return CUSTOM_CHORDS[chordName];
+    }
 
     const chordKey = (db.chords as any)[key];
     if (!chordKey) return null;
