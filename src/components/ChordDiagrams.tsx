@@ -102,6 +102,34 @@ export const ChordDiagrams: React.FC<ChordDiagramsProps> = ({ chords, highlighte
         baseFret: 1,
         barres: [],
         capo: false
+      },
+      'G#m': {
+        frets: [4, 6, 6, 4, 4, 4],
+        fingers: [1, 3, 4, 1, 1, 1],
+        baseFret: 4,
+        barres: [4],
+        capo: false
+      },
+      'Abm': {
+        frets: [4, 6, 6, 4, 4, 4],
+        fingers: [1, 3, 4, 1, 1, 1],
+        baseFret: 4,
+        barres: [4],
+        capo: false
+      },
+      'C#m': {
+        frets: [-1, 4, 6, 6, 5, 4],
+        fingers: [0, 1, 3, 4, 2, 1],
+        baseFret: 4,
+        barres: [4],
+        capo: false
+      },
+      'F#m': {
+        frets: [2, 4, 4, 2, 2, 2],
+        fingers: [1, 3, 4, 1, 1, 1],
+        baseFret: 2,
+        barres: [2],
+        capo: false
       }
     };
 
