@@ -7,12 +7,40 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
 
   const lines = content.split('\n');
   return lines.map((line, index) => {
-    // Strip existing HTML tags just in case
-    let cleanLine = line.replace(/<[^>]*>?/gm, '');
+    // Function to parse a line with bold tags
+    const parseBoldTags = (lineText: string) => {
+      const tagClass = isEditor ? "text-text-secondary/30" : "invisible opacity-0 select-none";
+      const parts: React.ReactNode[] = [];
+      let currentPos = 0;
+      const bTagRegex = /<b>(.*?)<\/b>/g;
+      let match;
+
+      while ((match = bTagRegex.exec(lineText)) !== null) {
+        // Text before the tag
+        if (match.index > currentPos) {
+          parts.push(lineText.substring(currentPos, match.index));
+        }
+
+        // The bold tag and content
+        parts.push(<span key={`tag-start-${match.index}`} className={tagClass}>&lt;b&gt;</span>);
+        parts.push(<strong key={`bold-${match.index}`}>{match[1]}</strong>);
+        parts.push(<span key={`tag-end-${match.index}`} className={tagClass}>&lt;/b&gt;</span>);
+
+        currentPos = bTagRegex.lastIndex;
+      }
+
+      // Remaining text
+      if (currentPos < lineText.length) {
+        parts.push(lineText.substring(currentPos));
+      }
+
+      return parts;
+    };
+
     const newline = index < lines.length - 1 ? '\n' : '';
     
     // Check for "Tom: G"
-    const tomMatch = cleanLine.match(/^(Tom:\s*)(.*)$/i);
+    const tomMatch = line.match(/^(Tom:\s*)(.*)$/i);
     if (tomMatch) {
       const tom = tomMatch[2].trim();
       return (
@@ -22,7 +50,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
             className={chordClass}
             onClick={() => onChordClick && onChordClick(tom)}
           >
-            {tomMatch[2]}
+            {tom}
           </span>
           {newline}
         </span>
@@ -30,7 +58,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
     }
 
     // Check for sections like "[Intro] G C9"
-    const sectionMatch = cleanLine.match(/^(\[.*?\]\s*)(.*)$/);
+    const sectionMatch = line.match(/^(\[.*?\]\s*)(.*)$/);
     if (sectionMatch) {
       const prefix = sectionMatch[1];
       const rest = sectionMatch[2];
@@ -40,8 +68,9 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
         let isChordLine = true;
         let chordCount = 0;
         
-        // Check if it's a chord line
-        const testWords = rest.trim().split(/\s+/);
+        // Strip tags for chord detection
+        const cleanRest = rest.replace(/<[^>]*>?/gm, '');
+        const testWords = cleanRest.trim().split(/\s+/);
         for (const word of testWords) {
           if (word === '') continue;
           const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
@@ -60,19 +89,20 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
             <span key={index}>
               {prefix}
               {words.map((word, wIndex) => {
-                const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
+                const cleanWord = word.replace(/<[^>]*>?/gm, '');
+                const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(cleanWord);
                 if (isChord) {
                   return (
                     <span 
                       key={wIndex} 
                       className={chordClass}
-                      onClick={() => onChordClick && onChordClick(word)}
+                      onClick={() => onChordClick && onChordClick(cleanWord)}
                     >
-                      {word}
+                      {parseBoldTags(word)}
                     </span>
                   );
                 }
-                return <span key={wIndex}>{word}</span>;
+                return <span key={wIndex}>{parseBoldTags(word)}</span>;
               })}
               {newline}
             </span>
@@ -80,14 +110,16 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
         }
       }
       
-      return <span key={index}>{cleanLine}{newline}</span>;
+      return <span key={index}>{parseBoldTags(line)}{newline}</span>;
     }
 
-    const words = cleanLine.split(/(\s+)/); // Keep spaces
-    const testWords = cleanLine.trim().split(/\s+/);
+    const words = line.split(/(\s+)/); // Keep spaces
+    // Strip tags for chord detection
+    const cleanLineForDetection = line.replace(/<[^>]*>?/gm, '');
+    const testWords = cleanLineForDetection.trim().split(/\s+/);
     
-    if (testWords.length === 0 || cleanLine.trim() === '') {
-      return <span key={index}>{cleanLine}{newline}</span>;
+    if (testWords.length === 0 || cleanLineForDetection.trim() === '') {
+      return <span key={index}>{parseBoldTags(line)}{newline}</span>;
     }
     
     let isChordLine = true;
@@ -110,26 +142,27 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
       return (
         <span key={index}>
           {words.map((word, wIndex) => {
-            const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
+            const cleanWord = word.replace(/<[^>]*>?/gm, '');
+            const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(cleanWord);
             if (isChord) {
               return (
                 <span 
                   key={wIndex} 
                   className={chordClass}
-                  onClick={() => onChordClick && onChordClick(word)}
+                  onClick={() => onChordClick && onChordClick(cleanWord)}
                 >
-                  {word}
+                  {parseBoldTags(word)}
                 </span>
               );
             }
-            return <span key={wIndex}>{word}</span>;
+            return <span key={wIndex}>{parseBoldTags(word)}</span>;
           })}
           {newline}
         </span>
       );
     }
     
-    return <span key={index}>{cleanLine}{newline}</span>;
+    return <span key={index}>{parseBoldTags(line)}{newline}</span>;
   });
 };
 
