@@ -91,11 +91,17 @@ export const ChordDiagrams: React.FC<ChordDiagramsProps> = ({ chords, highlighte
     const CUSTOM_CHORDS: Record<string, any> = {
       'Am7+': {
         frets: [-1, 0, 2, 1, 1, 0],
-        fingers: [0, 0, 2, 1, 1, 0]
+        fingers: [0, 0, 2, 1, 1, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
       },
       'Am7M': {
         frets: [-1, 0, 2, 1, 1, 0],
-        fingers: [0, 0, 2, 1, 1, 0]
+        fingers: [0, 0, 2, 1, 1, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
       }
     };
 

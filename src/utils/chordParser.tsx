@@ -73,7 +73,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
         const testWords = cleanRest.trim().split(/\s+/);
         for (const word of testWords) {
           if (word === '') continue;
-          const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
+          const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|M)?[0-9\+\-Mmaj]*(?:\([^)]+\))?(?:\/[A-G][#b]?[m]?)?$/i.test(word);
           if (isChord) {
             chordCount++;
           } else {
@@ -90,7 +90,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
               {prefix}
               {words.map((word, wIndex) => {
                 const cleanWord = word.replace(/<[^>]*>?/gm, '');
-                const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(cleanWord);
+                const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|M)?[0-9\+\-Mmaj]*(?:\([^)]+\))?(?:\/[A-G][#b]?[m]?)?$/i.test(cleanWord);
                 if (isChord) {
                   return (
                     <span 
