@@ -127,7 +127,7 @@ export const renderSongContent = (content: string, isEditor: boolean = false, on
     
     for (const word of testWords) {
       if (word === '') continue;
-      const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
+      const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|M|maj)?[0-9\+\-Mmaj]*(?:\([^)]+\))?(?:\/[A-G][#b]?[m]?)?$/i.test(word);
       if (isChord) {
         chordCount++;
       } else {
@@ -196,7 +196,7 @@ export const extractChords = (content: string): string[] => {
     
     for (const word of words) {
       if (word === '') continue;
-      const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-G][#b]?)?$/i.test(word);
+      const isChord = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|M|maj)?[0-9\+\-Mmaj]*(?:\([^)]+\))?(?:\/[A-G][#b]?[m]?)?$/i.test(word);
       if (isChord) {
         lineChords.push(word);
       } else {
