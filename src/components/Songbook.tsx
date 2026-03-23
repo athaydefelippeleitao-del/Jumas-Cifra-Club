@@ -242,16 +242,16 @@ export const Songbook: React.FC = () => {
   const currentCategories = Array.from(new Set(currentSongs.map(s => s.category)));
   const displayCategories = categories.filter(c => currentCategories.includes(c));
   const customCategories = currentCategories.filter(c => !categories.includes(c)).sort();
-  const finalCategories = Array.from(new Set(['Todos', ...displayCategories, ...customCategories]));
+  const finalCategories = Array.from(new Set([t('common.all'), ...displayCategories, ...customCategories]));
 
   const topSongs = [...songs].sort((a, b) => (b.view_count || 0) - (a.view_count || 0)).slice(0, 10);
 
   useEffect(() => {
     if (activeSongbookId || isListsActive) {
       if (finalCategories.length > 0 && !finalCategories.includes(activeCategory)) {
-        setActiveCategory('Todos');
+        setActiveCategory(t('common.all'));
       } else if (finalCategories.length === 0) {
-        setActiveCategory('Todos');
+        setActiveCategory(t('common.all'));
       }
     }
   }, [activeSongbookId, isListsActive, songs]);
@@ -323,7 +323,7 @@ export const Songbook: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to handle songbook', error);
-      alert('Erro de conexão ao salvar cancioneiro');
+      alert(t('songbook.saveConnError'));
     }
     
     setSongbookToEdit(null);
@@ -467,7 +467,7 @@ export const Songbook: React.FC = () => {
                           (songbook && songbook.name.toLowerCase().includes(query)) ||
                           (artist && artist.name.toLowerCase().includes(query));
     
-    const matchesCategory = activeCategory === 'Todos' || s.category === activeCategory;
+    const matchesCategory = activeCategory === t('common.all') || s.category === activeCategory;
 
     if (isGlobalSearchActive) return matchesSearch;
     if (isListsActive) return s.isFavorite && matchesCategory && matchesSearch;
@@ -531,7 +531,7 @@ export const Songbook: React.FC = () => {
       <button 
         onClick={() => {
           setIsListsActive(true);
-          setActiveCategory('Todos');
+          setActiveCategory(t('common.all'));
           setSelectedPlaylistId(null);
           setIsGlobalSearchActive(false);
           setIsProfileActive(false);
@@ -611,7 +611,7 @@ export const Songbook: React.FC = () => {
           setIsHeaderSearchOpen(true);
           setSearchQuery('');
           setTimeout(() => {
-            const searchInput = document.querySelector('input[placeholder*="quer tocar"]');
+            const searchInput = document.getElementById('header-search-input');
             if (searchInput instanceof HTMLInputElement) {
               searchInput.focus();
             }

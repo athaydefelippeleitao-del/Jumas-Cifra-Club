@@ -8,7 +8,8 @@
     "back": "Volver",
     "logout": "Salir",
     "search": "Buscar...",
-    "error": "Ocurrió un error. Inténtalo de nuevo."
+    "error": "Ocurrió un error. Inténtalo de nuevo.",
+    "all": "Todos"
   },
   "nav": {
     "home": "Inicio",
@@ -31,7 +32,8 @@
     "songbookUpdateError": "Error al actualizar cancionero",
     "songAddError": "Error al añadir partitura",
     "songEditError": "Error al editar partitura",
-    "songSaveConnError": "Error de conexión al guardar partitura"
+    "songSaveConnError": "Error de conexión al guardar partitura",
+    "saveConnError": "Error de conexión al guardar cancionero"
   },
   "auth": {
     "loginError": "Error de autenticación",
@@ -125,6 +127,16 @@
     "deleteModalPrompt2": "Esta acción no se puede deshacer.",
     "cancel": "Cancelar",
     "confirmDelete": "Sí, Eliminar"
+  },
+  "header": {
+    "appTitle": "Jumas Cancionero",
+    "searchPlaceholder": "Buscar canciones o artistas...",
+    "hello": "Hola",
+    "adminBadge": "Administrador",
+    "logoutHint": "Cerrar sesión",
+    "profileAria": "Mi Perfil",
+    "themeToggleAria": "Cambiar tema",
+    "searchToggleAria": "Abrir búsqueda"
   },
   "profile": {
     "title": "Perfil y Configuración",

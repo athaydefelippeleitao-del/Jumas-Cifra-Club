@@ -73,6 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onSearchOpenChange?.(true);
                   }}
                   placeholder={t('header.searchPlaceholder')}
+                  id="header-search-input"
                   className="w-full bg-bg-secondary border-none text-text-primary rounded-xl pl-12 pr-10 py-3 focus:outline-none focus:ring-1 focus:ring-jumas-green transition-all text-base font-medium placeholder:text-text-secondary/60"
                 />
                 {searchQuery && (
@@ -97,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onSearchOpenChange?.(!isSearchOpen);
                 }}
                 className="md:hidden p-2 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-full transition-colors"
-                aria-label="Toggle search"
+                aria-label={t('header.searchToggleAria')}
               >
                 {isSearchOpen ? <X size={20} /> : <Search size={20} />}
               </button>
@@ -136,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button 
                   onClick={onOpenProfile}
                   className={`${isSearchOpen ? 'hidden' : 'flex md:hidden'} p-1 text-text-secondary hover:text-jumas-green hover:bg-bg-secondary rounded-full transition-colors`}
-                  aria-label="Meu Perfil"
+                  aria-label={t('header.profileAria')}
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden bg-bg-secondary border border-border-color flex items-center justify-center">
                     {user.photoUrl ? (
@@ -152,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button 
               onClick={() => setIsDark(!isDark)}
               className={`${isSearchOpen ? 'hidden md:block' : 'block'} p-2 text-text-secondary hover:text-text-primary hover:bg-bg-secondary rounded-full transition-colors`}
-              aria-label="Toggle theme"
+              aria-label={t('header.themeToggleAria')}
             >
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
             </button>

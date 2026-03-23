@@ -24,7 +24,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
   const [loadingImage, setLoadingImage] = useState("https://i0.wp.com/schoenstatt.org.br/wp-content/uploads/2017/10/Mater-Admirabilis.jpg?fit=400%2C400&ssl=1");
   
   const { login } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     if (isOpen) {
@@ -293,6 +293,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                 >
                   {isLogin ? t('auth.noAccount') : t('auth.hasAccount')}
                 </button>
+
+                {/* Language Switcher */}
+                <div className="mt-8 pt-6 border-t border-white/5 flex flex-col items-center gap-4">
+                  <span className="text-[10px] font-bold text-text-secondary uppercase tracking-widest opacity-60">
+                    {t('profile.language')}
+                  </span>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => i18n.changeLanguage('pt')}
+                      className={`px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 text-xs ${
+                        i18n.language.startsWith('pt')
+                          ? 'bg-jumas-green/10 border-jumas-green text-jumas-green font-bold'
+                          : 'bg-white/5 border-white/5 text-text-secondary hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="text-base leading-none">🇧🇷</span> Português
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => i18n.changeLanguage('es')}
+                      className={`px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 text-xs ${
+                        i18n.language.startsWith('es')
+                          ? 'bg-jumas-green/10 border-jumas-green text-jumas-green font-bold'
+                          : 'bg-white/5 border-white/5 text-text-secondary hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="text-base leading-none">🇪🇸</span> Español
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
           </motion.div>
