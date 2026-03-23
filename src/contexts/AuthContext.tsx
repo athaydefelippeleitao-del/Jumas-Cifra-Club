@@ -9,6 +9,8 @@ interface User {
   city?: string;
   age?: number;
   photoUrl?: string;
+  country?: string;
+  roleInJumas?: string;
 }
 
 interface AuthContextType {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Mail, Lock, Shield, Loader2, Save, Settings as SettingsIcon, Users, ChevronRight, LogOut, Book, Plus, MapPin, Calendar, Camera } from 'lucide-react';
+import { User, Mail, Lock, Shield, Loader2, Save, Settings as SettingsIcon, Users, ChevronRight, LogOut, Book, Plus, MapPin, Calendar, Camera, Globe, Briefcase } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -23,6 +23,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [email, setEmail] = useState(user?.email || '');
   const [city, setCity] = useState(user?.city || '');
   const [age, setAge] = useState(user?.age?.toString() || '');
+  const [country, setCountry] = useState(user?.country || '');
+  const [roleInJumas, setRoleInJumas] = useState(user?.roleInJumas || '');
   const [photoUrl, setPhotoUrl] = useState(user?.photoUrl || '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,6 +61,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           email, 
           city, 
           age: age ? parseInt(age) : null, 
+          country,
+          roleInJumas,
           photoUrl,
           password: password || undefined 
         })
@@ -221,6 +225,36 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     placeholder="Sua idade"
+                    className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">País</label>
+                <div className="relative">
+                  <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
+                  <input
+                    type="text"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="Seu país"
+                    className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">Cargo no JUMAS</label>
+                <div className="relative">
+                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
+                  <input
+                    type="text"
+                    value={roleInJumas}
+                    onChange={(e) => setRoleInJumas(e.target.value)}
+                    placeholder="Ex: Chefe de Ramo, Aliado..."
                     className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                   />
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User as UserIcon, Shield, ShieldAlert, Loader2, Edit2, Check, Mail, MapPin, Calendar, Camera, Trash2 } from 'lucide-react';
+import { X, User as UserIcon, Shield, ShieldAlert, Loader2, Edit2, Check, Mail, MapPin, Calendar, Camera, Trash2, Globe, Briefcase } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface User {
@@ -12,6 +12,8 @@ interface User {
   city?: string;
   age?: number;
   photoUrl?: string;
+  country?: string;
+  roleInJumas?: string;
 }
 
 interface UserManagementModalProps {
@@ -248,6 +250,26 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                             </select>
                           </div>
                         </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold text-text-secondary uppercase px-1">País</label>
+                            <input
+                              type="text"
+                              value={editForm.country || ''}
+                              onChange={e => setEditForm({ ...editForm, country: e.target.value })}
+                              className="w-full bg-bg-elevated border border-border-color rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-jumas-green/50"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold text-text-secondary uppercase px-1">Cargo no Jumas</label>
+                            <input
+                              type="text"
+                              value={editForm.roleInJumas || ''}
+                              onChange={e => setEditForm({ ...editForm, roleInJumas: e.target.value })}
+                              className="w-full bg-bg-elevated border border-border-color rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-jumas-green/50"
+                            />
+                          </div>
+                        </div>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between px-1">
                             <label className="text-[10px] font-bold text-text-secondary uppercase">Foto do Usuário</label>
@@ -343,6 +365,16 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                                 {user.age && (
                                   <p className="text-xs text-text-secondary/80 flex items-center gap-1">
                                     <Calendar size={12} /> {user.age} anos
+                                  </p>
+                                )}
+                                {user.country && (
+                                  <p className="text-xs text-text-secondary/80 flex items-center gap-1">
+                                    <Globe size={12} /> {user.country}
+                                  </p>
+                                )}
+                                {user.roleInJumas && (
+                                  <p className="text-xs text-text-secondary/80 flex items-center gap-1">
+                                    <Briefcase size={12} /> {user.roleInJumas}
                                   </p>
                                 )}
                               </div>

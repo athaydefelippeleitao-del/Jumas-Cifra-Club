@@ -134,7 +134,7 @@ async function startServer() {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       const { data: user, error } = await supabase.from("users")
-        .select("id, username, email, name, role, photoUrl:photo_url")
+        .select("id, username, email, name, role, city, age, photoUrl:photo_url, country, roleInJumas:role_in_jumas")
         .eq("id", decoded.id)
         .single();
       
@@ -176,7 +176,7 @@ async function startServer() {
   app.get("/api/users", isAdmin, async (req, res) => {
     try {
       const { data: users, error } = await supabase.from("users")
-        .select("id, username, email, name, role, last_active, city, age, photoUrl:photo_url");
+        .select("id, username, email, name, role, last_active, city, age, photoUrl:photo_url, country, roleInJumas:role_in_jumas");
       
       if (error) throw error;
       res.json({ users: users || [] });
@@ -679,15 +679,15 @@ async function startServer() {
 
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
-      const { name, username, email, password, city, age, photoUrl } = req.body;
+      const { name, username, email, password, city, age, photoUrl, country, roleInJumas } = req.body;
 
-      const updateData: any = { name, username, email, city, age, photo_url: photoUrl };
+      const updateData: any = { name, username, email, city, age, photo_url: photoUrl, country, role_in_jumas: roleInJumas };
       if (password) updateData.password = bcrypt.hashSync(password, 10);
 
       const { error } = await supabase.from("users").update(updateData).eq("id", decoded.id);
       if (error) throw error;
 
-      const userPayload = { id: decoded.id, username, email, name, role: decoded.role, city, age, photoUrl };
+      const userPayload = { id: decoded.id, username, email, name, role: decoded.role, city, age, photoUrl, country, roleInJumas };
       const newToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: "7d" });
       
       res.cookie("token", newToken, {
