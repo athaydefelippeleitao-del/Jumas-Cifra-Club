@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { categories as initialCategories, songs as initialSongs, songbooks as initialSongbooks } from '../data/mockData';
-import { ChevronLeft, Search, Music, Plus, Trash2, ChevronDown, Book, Edit2, ChevronRight, Home, Heart, FileText, X, List, ExternalLink, Minus, Type, Play, Pause, FastForward, Rewind } from 'lucide-react';
+import { ChevronLeft, Search, Music, Plus, Trash2, ChevronDown, Book, Edit2, ChevronRight, Home, Heart, FileText, X, List, ExternalLink, Minus, Type, Play, Pause, FastForward, Rewind, ChevronsDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AddSongModal } from './AddSongModal';
 import { DeleteConfirmModal } from './DeleteConfirmModal';
@@ -133,6 +133,7 @@ export const Songbook: React.FC = () => {
   const [activeChord, setActiveChord] = useState<string | null>(null);
   const [songTab, setSongTab] = useState<'principal' | 'simplified' | 'lyrics'>('principal');
 
+  const [showAutoScroll, setShowAutoScroll] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const isAutoScrollingRef = React.useRef(false);
   const accumulatedScrollRef = React.useRef(0);
@@ -226,6 +227,7 @@ export const Songbook: React.FC = () => {
     setActiveChord(null);
     setSongTab('principal');
     setIsAutoScrolling(false);
+    setShowAutoScroll(false);
   }, [selectedSongId]);
 
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -1624,6 +1626,16 @@ export const Songbook: React.FC = () => {
                   </div>
                   <button
                     onClick={() => {
+                      setShowAutoScroll(!showAutoScroll);
+                      if (showAutoScroll) setIsAutoScrolling(false);
+                    }}
+                    className={`p-2.5 rounded-xl transition-all ${showAutoScroll ? 'text-jumas-green bg-jumas-green/10' : 'text-text-secondary hover:text-jumas-green hover:bg-bg-secondary'}`}
+                    title="Auto-rolagem"
+                  >
+                    <ChevronsDown size={20} />
+                  </button>
+                  <button
+                    onClick={() => {
                       setSongToAddToPlaylist(selectedSong.id);
                       setIsAddToPlaylistModalOpen(true);
                     }}
@@ -1948,7 +1960,7 @@ export const Songbook: React.FC = () => {
 
       {/* Auto-scroll controls - Moved to top level for better visibility and to avoid transform issues */}
       <AnimatePresence>
-        {selectedSong && !isPdfActive && (
+        {selectedSong && !isPdfActive && showAutoScroll && (
           <motion.div 
             initial={{ y: 100, x: '-50%', opacity: 0 }}
             animate={{ y: 0, x: '-50%', opacity: 1 }}
