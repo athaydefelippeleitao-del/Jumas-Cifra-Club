@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Mail, Lock, User, Loader2, Shield, ChevronLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Logo } from './Logo';
+import { useTranslation } from 'react-i18next';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
   const [loadingImage, setLoadingImage] = useState("https://i0.wp.com/schoenstatt.org.br/wp-content/uploads/2017/10/Mater-Admirabilis.jpg?fit=400%2C400&ssl=1");
   
   const { login } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isOpen) {
@@ -53,7 +55,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Erro na autenticação');
+        throw new Error(data.error || t('auth.loginError'));
       }
 
       login(data.user);
@@ -109,7 +111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                   type="button"
                   onClick={() => setIsLogin(true)}
                   className="absolute top-8 left-8 p-2 text-text-secondary hover:text-jumas-green transition-colors bg-white/5 rounded-full"
-                  title="Voltar para o login"
+                  title={t('auth.backToLogin')}
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -143,10 +145,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
 
               <div className="text-center">
                 <h2 className="text-2xl font-black text-text-primary tracking-tight">
-                  {isLogin ? 'Bem-vindo de volta' : 'Crie sua conta'}
+                  {isLogin ? t('auth.welcomeBack') : t('auth.createAccount')}
                 </h2>
                 <p className="text-sm text-text-secondary mt-1">
-                  {isLogin ? 'Entre para acessar o Cancioneiro' : 'Faça parte da nossa comunidade'}
+                  {isLogin ? t('auth.loginHint') : t('auth.registerHint')}
                 </p>
               </div>
             </div>
@@ -165,7 +167,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
               {!isLogin && (
                 <>
                   <div>
-                    <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">Nome</label>
+                    <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">{t('auth.nameLabel')}</label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-secondary">
                         <User size={18} />
@@ -175,14 +177,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                         value={name} 
                         onChange={e => setName(e.target.value)} 
                         className="w-full bg-bg-secondary/50 border border-white/5 text-text-primary rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all" 
-                        placeholder="Seu nome" 
+                        placeholder={t('auth.namePlaceholder')}
                         required={!isLogin}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">E-mail</label>
+                    <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">{t('auth.emailLabel')}</label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-secondary">
                         <Mail size={18} />
@@ -192,7 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                         value={email} 
                         onChange={e => setEmail(e.target.value)} 
                         className="w-full bg-bg-secondary/50 border border-white/5 text-text-primary rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all" 
-                        placeholder="seu@email.com" 
+                        placeholder={t('auth.emailPlaceholder')}
                         required={!isLogin}
                       />
                     </div>
@@ -201,7 +203,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
               )}
 
               <div>
-                <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">Nome de Usuário</label>
+                <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">{t('auth.usernameLabel')}</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-secondary">
                     <User size={18} />
@@ -211,14 +213,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                     value={username} 
                     onChange={e => setUsername(e.target.value)} 
                     className="w-full bg-bg-secondary/50 border border-white/5 text-text-primary rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all" 
-                    placeholder="Ex: joao_silva" 
+                    placeholder={t('auth.usernamePlaceholder')}
                     required 
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">Senha</label>
+                <label className="block text-[10px] font-bold text-text-secondary uppercase tracking-widest mb-1.5 ml-1">{t('auth.passwordLabel')}</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-secondary">
                     <Lock size={18} />
@@ -228,7 +230,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                     value={password} 
                     onChange={e => setPassword(e.target.value)} 
                     className="w-full bg-bg-secondary/50 border border-white/5 text-text-primary rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all" 
-                    placeholder="••••••••" 
+                    placeholder={t('auth.passwordPlaceholder')}
                     required 
                     minLength={6}
                   />
@@ -243,7 +245,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                     className="text-[10px] font-bold text-jumas-green hover:underline flex items-center gap-1 uppercase tracking-widest"
                   >
                     <Shield size={14} />
-                    {showAdminField ? 'Ocultar código administrativo' : 'Criar conta administrativa?'}
+                    {showAdminField ? t('auth.hideAdmin') : t('auth.showAdmin')}
                   </button>
                   
                   {showAdminField && (
@@ -252,13 +254,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                       animate={{ opacity: 1, height: 'auto' }}
                       className="mt-2"
                     >
-                      <label className="block text-[10px] font-bold text-text-secondary uppercase mb-1 ml-1 tracking-widest">Código de Administrador</label>
+                      <label className="block text-[10px] font-bold text-text-secondary uppercase mb-1 ml-1 tracking-widest">{t('auth.adminCodeLabel')}</label>
                       <input 
                         type="password" 
                         value={adminCode} 
                         onChange={e => setAdminCode(e.target.value)} 
                         className="w-full bg-bg-secondary/50 border border-white/5 text-text-primary rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all" 
-                        placeholder="Insira o código secreto" 
+                        placeholder={t('auth.adminCodePlaceholder')}
                       />
                     </motion.div>
                   )}
@@ -273,10 +275,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                 {loading ? (
                   <>
                     <Loader2 size={18} className="animate-spin" />
-                    Aguarde...
+                    {t('auth.wait')}
                   </>
                 ) : (
-                  isLogin ? 'Entrar' : 'Criar Conta'
+                  isLogin ? t('auth.loginBtn') : t('auth.registerBtn')
                 )}
               </button>
 
@@ -289,7 +291,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                   }}
                   className="text-xs text-text-secondary hover:text-jumas-green transition-colors font-bold uppercase tracking-widest"
                 >
-                  {isLogin ? 'Não tem uma conta? Cadastre-se' : 'Já tem uma conta? Entre'}
+                  {isLogin ? t('auth.noAccount') : t('auth.hasAccount')}
                 </button>
               </div>
             </form>

@@ -23,10 +23,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { renderSongContent, extractChords } from '../utils/chordParser';
 import { ChordDiagrams } from './ChordDiagrams';
 import { SongCover } from './SongCover';
+import { useTranslation } from 'react-i18next';
 
 export const Songbook: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const { t } = useTranslation();
 
   const [songbooks, setSongbooks] = useState<{id: string, name: string, image?: string, pdfUrl?: string}[]>([]);
   const [categories, setCategories] = useState<string[]>(initialCategories);
@@ -265,10 +267,10 @@ export const Songbook: React.FC = () => {
         });
         if (res.ok) {
           setSongbooks(prev => prev.map(sb => sb.id === newSongbook.id ? newSongbook : sb));
-          alert('Cancioneiro atualizado com sucesso!');
+          alert(t('songbook.songbookUpdated'));
         } else {
           const data = await res.json();
-          alert(data.error || 'Erro ao atualizar cancioneiro');
+          alert(data.error || t('songbook.songbookUpdateError'));
         }
       } else {
         const res = await fetch('/api/songbooks', {
@@ -313,10 +315,10 @@ export const Songbook: React.FC = () => {
               })));
             }
           }
-          alert('Cancioneiro criado com sucesso!');
+          alert(t('songbook.songbookCreated'));
         } else {
           const data = await res.json();
-          alert(data.error || 'Erro ao criar cancioneiro');
+          alert(data.error || t('songbook.songbookCreateError'));
         }
       }
     } catch (error) {
@@ -357,7 +359,7 @@ export const Songbook: React.FC = () => {
             setCategories(prev => [...prev, newSong.category]);
           }
         } else {
-          alert('Erro ao editar cifra');
+          alert(t('songbook.songEditError'));
         }
       } else {
         // Add new song
@@ -390,12 +392,12 @@ export const Songbook: React.FC = () => {
           setSelectedSongId(songEntry.id);
           setSelectedArtistProfileId(null);
         } else {
-          alert('Erro ao adicionar cifra');
+          alert(t('songbook.songAddError'));
         }
       }
     } catch (error) {
       console.error('Failed to save song', error);
-      alert('Erro de conexão ao salvar cifra');
+      alert(t('songbook.songSaveConnError'));
     }
     setSongToEdit(null);
   };
@@ -437,16 +439,16 @@ export const Songbook: React.FC = () => {
       if (res.ok) {
         const data = await res.json();
         setSongs(prev => prev.map(s => s.id === id ? { ...s, isFavorite: data.isFavorite } : s));
-        showToast(data.isFavorite ? 'Adicionado aos favoritos!' : 'Removido dos favoritos');
+        showToast(data.isFavorite ? t('songbook.favAdded') : t('songbook.favRemoved'));
       } else if (res.status === 401) {
-        showToast('Você precisa estar logado para favoritar músicas.', 'error');
+        showToast(t('songbook.favLoginRequired'), 'error');
       } else {
         const data = await res.json();
-        showToast(data.error || 'Erro ao favoritar música', 'error');
+        showToast(data.error || t('songbook.favError'), 'error');
       }
     } catch (error) {
       console.error('Failed to toggle favorite', error);
-      showToast('Erro de conexão ao favoritar música', 'error');
+      showToast(t('songbook.favConnError'), 'error');
     }
   };
 
@@ -523,7 +525,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <Home size={24} />
-        <span className="text-[10px] font-medium">Início</span>
+        <span className="text-[10px] font-medium">{t('nav.home')}</span>
       </button>
 
       <button 
@@ -547,7 +549,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <List size={24} />
-        <span className="text-[10px] font-medium">Listas</span>
+        <span className="text-[10px] font-medium">{t('nav.lists')}</span>
       </button>
 
       <button 
@@ -569,7 +571,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <Book size={24} />
-        <span className="text-[10px] font-medium">Academy</span>
+        <span className="text-[10px] font-medium">{t('nav.academy')}</span>
       </button>
       
       <button 
@@ -592,7 +594,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <Volume2 size={24} />
-        <span className="text-[10px] font-medium">Afinador</span>
+        <span className="text-[10px] font-medium">{t('nav.tuner')}</span>
       </button>
 
       <button 
@@ -621,7 +623,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <Search size={24} />
-        <span className="text-[10px] font-medium">Busca</span>
+        <span className="text-[10px] font-medium">{t('nav.search')}</span>
       </button>
 
       <button 
@@ -644,7 +646,7 @@ export const Songbook: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-jumas-green" />
         )}
         <User size={24} />
-        <span className="text-[10px] font-medium">Mais</span>
+        <span className="text-[10px] font-medium">{t('nav.more')}</span>
       </button>
     </div>
   );

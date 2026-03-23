@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Mail, Lock, Shield, Loader2, Save, Settings as SettingsIcon, Users, ChevronRight, LogOut, Book, Plus, MapPin, Calendar, Camera, Globe, Briefcase } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 interface ProfileViewProps {
   onOpenUserManagement: () => void;
@@ -19,6 +20,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onOpenAdminSettings
 }) => {
   const { user, login, logout } = useAuth();
+  const { t, i18n } = useTranslation();
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [city, setCity] = useState(user?.city || '');
@@ -72,13 +74,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       if (res.ok) {
         login(data.user);
-        setMessage({ type: 'success', text: 'Perfil atualizado com sucesso!' });
+        setMessage({ type: 'success', text: t('profile.successUpdate') });
         setPassword('');
       } else {
-        setMessage({ type: 'error', text: data.error || 'Erro ao atualizar perfil' });
+        setMessage({ type: 'error', text: data.error || t('common.error') });
       }
     } catch (error) {
-      setMessage({ type: 'error', text: 'Erro de conexão' });
+      setMessage({ type: 'error', text: t('profile.errorConnection') });
     } finally {
       setLoading(false);
     }
@@ -100,8 +102,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <SettingsIcon size={24} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-text-primary">Perfil e Configurações</h2>
-            <p className="text-xs text-text-secondary">Gerencie sua conta e preferências</p>
+            <h2 className="text-xl font-bold text-text-primary">{t('profile.title')}</h2>
+            <p className="text-xs text-text-secondary">{t('profile.subtitle')}</p>
           </div>
         </div>
 
@@ -148,13 +150,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 />
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between px-1">
-                    <label className="text-xs font-bold text-text-secondary uppercase">Foto do Perfil</label>
+                    <label className="text-xs font-bold text-text-secondary uppercase">{t('profile.photo')}</label>
                     <button 
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       className="text-[10px] font-bold text-jumas-green uppercase hover:underline"
                     >
-                      Upload de Arquivo
+                      {t('profile.upload')}
                     </button>
                   </div>
                   <div className="relative">
@@ -163,7 +165,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="text"
                       value={photoUrl}
                       onChange={(e) => setPhotoUrl(e.target.value)}
-                      placeholder="URL da imagem ou base64"
+                      placeholder={t('profile.photoPlaceholder')}
                       className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all text-sm"
                     />
                   </div>
@@ -173,7 +175,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">Nome Completo</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.fullName')}</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
@@ -187,7 +189,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">E-mail</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.email')}</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
@@ -203,28 +205,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">Cidade</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.city')}</label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Sua cidade"
+                    placeholder={t('profile.cityPlaceholder')}
                     className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">Idade</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.age')}</label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
                     type="number"
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
-                    placeholder="Sua idade"
+                    placeholder={t('profile.agePlaceholder')}
                     className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                   />
                 </div>
@@ -233,28 +235,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">País</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.country')}</label>
                 <div className="relative">
                   <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
                     type="text"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    placeholder="Seu país"
+                    placeholder={t('profile.countryPlaceholder')}
                     className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-secondary uppercase ml-1">Cargo no JUMAS</label>
+                <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.roleInJumas')}</label>
                 <div className="relative">
                   <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                   <input
                     type="text"
                     value={roleInJumas}
                     onChange={(e) => setRoleInJumas(e.target.value)}
-                    placeholder="Ex: Chefe de Ramo, Aliado..."
+                    placeholder={t('profile.rolePlaceholder')}
                     className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                   />
                 </div>
@@ -262,14 +264,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-secondary uppercase ml-1">Nova Senha (opcional)</label>
+              <label className="text-xs font-bold text-text-secondary uppercase ml-1">{t('profile.newPassword')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={18} />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Deixe em branco para manter a atual"
+                  placeholder={t('profile.passwordPlaceholder')}
                   className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all"
                 />
               </div>
@@ -281,14 +283,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               className="w-full bg-jumas-green hover:bg-jumas-green/90 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-jumas-green/20 flex items-center justify-center gap-2 text-base"
             >
               {loading ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
-              Salvar Alterações
+              {t('profile.saveChanges')}
             </button>
           </form>
 
           <div className="mt-12 pt-8 border-t border-border-color space-y-8">
             {user?.role === 'admin' && (
               <div>
-                <h3 className="text-xs font-bold text-text-secondary uppercase mb-4 ml-1 tracking-widest">Administração</h3>
+                <h3 className="text-xs font-bold text-text-secondary uppercase mb-4 ml-1 tracking-widest">{t('profile.adminArea')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={onOpenUserManagement}
@@ -296,7 +298,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-center gap-3 text-jumas-green">
                       <Users size={20} />
-                      <span className="font-bold text-sm">Gerenciar Contas</span>
+                      <span className="font-bold text-sm">{t('profile.manageUsers')}</span>
                     </div>
                     <Shield size={18} className="text-jumas-green opacity-50 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -307,7 +309,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-center gap-3 text-text-primary">
                       <SettingsIcon size={20} />
-                      <span className="font-bold text-sm">Gerenciar Categorias</span>
+                      <span className="font-bold text-sm">{t('profile.manageCategories')}</span>
                     </div>
                     <ChevronRight size={18} className="text-text-secondary opacity-50 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -318,7 +320,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-center gap-3 text-text-primary">
                       <User size={20} />
-                      <span className="font-bold text-sm">Gerenciar Artistas</span>
+                      <span className="font-bold text-sm">{t('profile.manageArtists')}</span>
                     </div>
                     <ChevronRight size={18} className="text-text-secondary opacity-50 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -329,7 +331,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-center gap-3 text-text-primary">
                       <Book size={20} />
-                      <span className="font-bold text-sm">Novo Cancioneiro</span>
+                      <span className="font-bold text-sm">{t('profile.newSongbook')}</span>
                     </div>
                     <Plus size={18} className="text-text-secondary opacity-50 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -340,7 +342,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   >
                     <div className="flex items-center gap-3 text-text-primary">
                       <SettingsIcon size={20} />
-                      <span className="font-bold text-sm">Configurações do App</span>
+                      <span className="font-bold text-sm">{t('profile.appSettings')}</span>
                     </div>
                     <ChevronRight size={18} className="text-text-secondary opacity-50 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -349,13 +351,39 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             )}
 
             <div>
-              <h3 className="text-xs font-bold text-text-secondary uppercase mb-4 ml-1 tracking-widest">Sessão</h3>
+              <h3 className="text-xs font-bold text-text-secondary uppercase mb-4 ml-1 tracking-widest">{t('profile.language')}</h3>
+              <div className="flex gap-3 mb-8">
+                <button
+                  onClick={() => i18n.changeLanguage('pt')}
+                  className={`flex-1 flex justify-center items-center gap-2 p-3 rounded-2xl border transition-all ${
+                    i18n.language.startsWith('pt') 
+                      ? 'bg-jumas-green/10 border-jumas-green text-jumas-green font-bold' 
+                      : 'bg-bg-secondary/50 border-border-color text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+                  }`}
+                >
+                  <span className="text-xl">🇧🇷</span> Português
+                </button>
+                <button
+                  onClick={() => i18n.changeLanguage('es')}
+                  className={`flex-1 flex justify-center items-center gap-2 p-3 rounded-2xl border transition-all ${
+                    i18n.language.startsWith('es') 
+                      ? 'bg-jumas-green/10 border-jumas-green text-jumas-green font-bold' 
+                      : 'bg-bg-secondary/50 border-border-color text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+                  }`}
+                >
+                  <span className="text-xl">🇪🇸</span> Español
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold text-text-secondary uppercase mb-4 ml-1 tracking-widest">{t('profile.session')}</h3>
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-3 p-4 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-2xl transition-all font-bold text-sm"
               >
                 <LogOut size={20} />
-                Sair da Conta
+                {t('profile.logout')}
               </button>
             </div>
           </div>

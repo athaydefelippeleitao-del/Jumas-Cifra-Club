@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Trash2, Edit2, Share2, X, Music, Calendar, GripVertical, ListMusic, History, Heart, MoreVertical, Download, ChevronLeft } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { SongCover } from './SongCover';
+import { useTranslation } from 'react-i18next';
 
 interface Playlist {
   id: string;
@@ -28,6 +29,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
   const [newPlaylistDesc, setNewPlaylistDesc] = useState('');
   const [newPlaylistDate, setNewPlaylistDate] = useState('');
   const [activeTab, setActiveTab] = useState<'Tudo' | 'Criados'>('Tudo');
+  const { t } = useTranslation();
   
   const [playlistToDelete, setPlaylistToDelete] = useState<Playlist | null>(null);
   const [songToRemove, setSongToRemove] = useState<{ id: string, title: string } | null>(null);
@@ -134,7 +136,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
         setSongSearchQuery('');
       } else {
         const data = await res.json();
-        alert(data.error || 'Erro ao adicionar música');
+        alert(data.error || t('playlists.addSongError'));
       }
     } catch (error) {
       console.error('Failed to add song to playlist', error);
@@ -180,7 +182,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
       {selectedPlaylistId ? (() => {
         const isSpecial = selectedPlaylistId === 'recentes' || selectedPlaylistId === 'favoritas';
         const playlist = isSpecial 
-          ? { name: selectedPlaylistId === 'recentes' ? 'Recentes' : 'Favoritas' }
+          ? { name: selectedPlaylistId === 'recentes' ? t('playlists.recent') : t('playlists.favorites') }
           : playlists.find(p => p.id === selectedPlaylistId);
         
         return (
@@ -194,13 +196,13 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
               </button>
               <div className="flex-1 min-w-0">
                 <h2 className="font-bold text-xl text-text-primary truncate">{playlist?.name}</h2>
-                <p className="text-xs text-text-secondary">{playlistSongs.length} músicas</p>
+                <p className="text-xs text-text-secondary">{playlistSongs.length} {t('playlists.songsCount')}</p>
               </div>
               {!isSpecial && (
                 <button
                   onClick={() => setIsSearchingToAdd(!isSearchingToAdd)}
                   className={`p-2 rounded-full transition-colors ${isSearchingToAdd ? 'bg-jumas-green text-white' : 'bg-bg-secondary text-text-secondary hover:text-jumas-green'}`}
-                  title="Adicionar música"
+                  title={t('playlists.addSongTitle')}
                 >
                   <Plus size={20} />
                 </button>
@@ -211,7 +213,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
               {isSearchingToAdd && (
                 <div className="mb-6 bg-bg-elevated p-4 rounded-2xl border border-border-color shadow-sm">
                   <div className="flex justify-between items-center mb-3">
-                    <h3 className="font-bold text-sm text-text-primary">Adicionar música à lista</h3>
+                    <h3 className="font-bold text-sm text-text-primary">{t('playlists.addSongTitle')}</h3>
                     <button onClick={() => setIsSearchingToAdd(false)} className="text-text-secondary hover:text-text-primary">
                       <X size={16} />
                     </button>
@@ -220,7 +222,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                     <input
                       type="text"
                       autoFocus
-                      placeholder="Buscar música ou artista..."
+                      placeholder={t('playlists.addSongPlaceholder')}
                       value={songSearchQuery}
                       onChange={(e) => setSongSearchQuery(e.target.value)}
                       className="w-full bg-bg-secondary border border-border-color rounded-xl py-2 px-4 text-sm focus:outline-none focus:border-jumas-green"
@@ -254,7 +256,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                           </button>
                         ))
                       ) : (
-                        <p className="text-center py-4 text-xs text-text-secondary">Nenhuma música encontrada.</p>
+                        <p className="text-center py-4 text-xs text-text-secondary">{t('playlists.noSongsFound')}</p>
                       )}
                     </div>
                   )}
@@ -268,13 +270,13 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
               ) : playlistSongs.length === 0 ? (
                 <div className="text-center py-12 text-text-secondary">
                   <Music size={48} className="mx-auto mb-4 opacity-20" />
-                  <p className="mb-4">Nenhuma música nesta lista.</p>
+                  <p className="mb-4">{t('playlists.emptyPlaylist')}</p>
                   {!isSpecial && (
                     <button
                       onClick={() => setIsSearchingToAdd(true)}
                       className="px-4 py-2 bg-jumas-green text-white rounded-xl font-bold text-sm hover:bg-green-700 transition-colors"
                     >
-                      Adicionar primeira música
+                      {t('playlists.addFirstSongBtn')}
                     </button>
                   )}
                 </div>
@@ -297,14 +299,14 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                         <p className="text-xs text-text-secondary truncate">
                           {song.artistIds && song.artistIds.length > 0 
                             ? song.artistIds.map((aid: string) => artists.find(a => a.id === aid)?.name).filter(Boolean).join(', ')
-                            : (artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido')}
+                            : (artists.find(a => a.id === song.artistId)?.name || t('playlists.unknownArtist'))}
                         </p>
                       </div>
                       {!isSpecial && (
                         <button
                           onClick={(e) => handleRemoveSongFromPlaylist(song.id, song.title, e)}
                           className="p-2 text-text-secondary hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Remover da lista"
+                          title={t('playlists.removeTitle')}
                         >
                           <Trash2 size={18} />
                         </button>
@@ -320,7 +322,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
         <>
           {/* Header */}
           <div className="p-4 flex justify-between items-center">
-            <h2 className="font-bold text-2xl text-text-primary">Listas</h2>
+            <h2 className="font-bold text-2xl text-text-primary">{t('playlists.title')}</h2>
             <button
               onClick={() => setIsCreateModalOpen(true)}
               className="p-2 text-text-primary hover:bg-bg-secondary rounded-full transition-colors"
@@ -339,7 +341,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                   : 'bg-bg-secondary text-text-primary hover:bg-bg-elevated'
               }`}
             >
-              Tudo
+              {t('playlists.all')}
             </button>
             <button
               onClick={() => setActiveTab('Criados')}
@@ -349,7 +351,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                   : 'bg-bg-secondary text-text-primary hover:bg-bg-elevated'
               }`}
             >
-              Criados por você
+              {t('playlists.created')}
             </button>
           </div>
 
@@ -367,8 +369,8 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                       <History size={24} />
                     </div>
                     <div className="flex-1 text-left">
-                      <h3 className="font-bold text-text-primary">Recentes</h3>
-                      <p className="text-xs text-text-secondary">{recentCount} músicas</p>
+                      <h3 className="font-bold text-text-primary">{t('playlists.recent')}</h3>
+                      <p className="text-xs text-text-secondary">{recentCount} {t('playlists.songsCount')}</p>
                     </div>
                     <MoreVertical size={20} className="text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -407,7 +409,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                           onClick={() => onSelectPlaylist('recentes')}
                           className="text-[10px] font-bold text-jumas-green hover:underline text-left"
                         >
-                          Ver todas as {recentCount} recentes
+                          {t('playlists.seeAllRecents')} {recentCount} {t('playlists.recentSuffix')}
                         </button>
                       )}
                     </div>
@@ -422,8 +424,8 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                       <Heart size={24} />
                     </div>
                     <div className="flex-1 text-left">
-                      <h3 className="font-bold text-text-primary">Favoritas</h3>
-                      <p className="text-xs text-text-secondary">{favoritesCount} {favoritesCount === 1 ? 'música' : 'músicas'}</p>
+                      <h3 className="font-bold text-text-primary">{t('playlists.favorites')}</h3>
+                      <p className="text-xs text-text-secondary">{favoritesCount} {favoritesCount === 1 ? t('playlists.songCount') : t('playlists.songsCount')}</p>
                     </div>
                     <MoreVertical size={20} className="text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
@@ -448,7 +450,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                             <p className="text-[10px] text-text-secondary truncate">
                               {song.artistIds && song.artistIds.length > 0 
                                 ? song.artistIds.map((aid: string) => artists.find(a => a.id === aid)?.name).filter(Boolean).join(', ')
-                                : (artists.find(a => a.id === song.artistId)?.name || 'Artista desconhecido')}
+                                : (artists.find(a => a.id === song.artistId)?.name || t('playlists.unknownArtist'))}
                             </p>
                           </div>
                         </button>
@@ -458,7 +460,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                           onClick={() => onSelectPlaylist('favoritas')}
                           className="text-[10px] font-bold text-jumas-green hover:underline text-left"
                         >
-                          Ver todas as {favoritesCount} favoritas
+                          {t('playlists.seeAllFavorites')} {favoritesCount} {t('playlists.favoritesSuffix')}
                         </button>
                       )}
                     </div>
@@ -490,7 +492,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                   <div className="flex-1 text-left">
                     <h3 className="font-bold text-text-primary">{playlist.name}</h3>
                     <p className="text-xs text-text-secondary">
-                      {songs.filter(s => s.playlistId === playlist.id).length} músicas
+                      {songs.filter(s => s.playlistId === playlist.id).length} {t('playlists.songsCount')}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -500,7 +502,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                         handleDeletePlaylist(playlist, e);
                       }}
                       className="p-1.5 text-text-secondary hover:text-red-500 rounded-lg transition-colors"
-                      title="Excluir lista"
+                      title={t('playlists.deleteTitle')}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -518,18 +520,18 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
                   <Plus size={24} />
                 </div>
                 <div className="flex-1 text-left">
-                  <h3 className="font-bold text-text-primary">Nova lista</h3>
+                  <h3 className="font-bold text-text-primary">{t('playlists.newPlaylist')}</h3>
                 </div>
               </button>
 
               {/* Summary Footer */}
               <div className="mt-4 p-6 bg-bg-elevated/50 rounded-3xl border border-border-color/50">
                 <p className="text-sm font-bold text-text-primary mb-1">
-                  {songs.length} músicas, {playlists.length + 2} listas
+                  {songs.length} {t('playlists.songsCount')}, {playlists.length + 2} {t('playlists.listsCount')}
                 </p>
                 <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <Download size={12} />
-                  <span>Disponível offline • Baixado hoje</span>
+                  <span>{t('playlists.summaryAvailable')}</span>
                 </div>
               </div>
             </div>
@@ -555,7 +557,7 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
               className="relative w-full max-w-md bg-bg-elevated rounded-3xl p-6 shadow-2xl border border-border-color"
             >
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-text-primary">Nova lista</h2>
+                <h2 className="text-xl font-bold text-text-primary">{t('playlists.newPlaylist')}</h2>
                 <button onClick={() => setIsCreateModalOpen(false)} className="text-text-secondary hover:text-text-primary">
                   <X size={20} />
                 </button>
@@ -563,21 +565,21 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
 
               <form onSubmit={handleCreatePlaylist} className="flex flex-col gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-text-secondary mb-1">Nome da lista *</label>
+                  <label className="block text-sm font-medium text-text-secondary mb-1">{t('playlists.playlistNameLabel')}</label>
                   <input
                     type="text"
                     required
                     value={newPlaylistName}
                     onChange={e => setNewPlaylistName(e.target.value)}
                     className="w-full bg-bg-secondary border border-border-color rounded-xl px-4 py-2.5 focus:outline-none focus:border-jumas-green"
-                    placeholder="Ex: Músicas para o ensaio"
+                    placeholder={t('playlists.playlistNamePlaceholder')}
                   />
                 </div>
                 <button
                   type="submit"
                   className="w-full py-3 bg-jumas-green text-white rounded-xl font-bold hover:bg-green-700 transition-colors mt-2"
                 >
-                  Criar lista
+                  {t('playlists.createPlaylistBtn')}
                 </button>
               </form>
             </motion.div>
@@ -589,30 +591,30 @@ export const PlaylistsView: React.FC<PlaylistsViewProps> = ({ onSelectPlaylist, 
         isOpen={!!playlistToDelete}
         onClose={() => setPlaylistToDelete(null)}
         onConfirm={confirmDeletePlaylist}
-        title="Excluir Lista"
+        title={t('playlists.deleteTitle')}
         message={
           <p>
-            Tem certeza que deseja excluir a lista <br/>
+            {t('playlists.deletePrompt1')} <br/>
             <strong className="text-text-primary">"{playlistToDelete?.name}"</strong>? <br/>
-            Esta ação não pode ser desfeita.
+            {t('playlists.deletePrompt2')}
           </p>
         }
-        confirmLabel="Sim, Excluir"
+        confirmLabel={t('playlists.deleteConfirm')}
       />
 
       <ConfirmModal
         isOpen={!!songToRemove}
         onClose={() => setSongToRemove(null)}
         onConfirm={confirmRemoveSong}
-        title="Remover da Lista"
+        title={t('playlists.removeTitle')}
         message={
           <p>
-            Deseja remover a música <br/>
+            {t('playlists.removePrompt1')} <br/>
             <strong className="text-text-primary">"{songToRemove?.title}"</strong> <br/>
-            desta lista?
+            {t('playlists.removePrompt2')}
           </p>
         }
-        confirmLabel="Remover"
+        confirmLabel={t('playlists.removeConfirm')}
       />
     </div>
   );

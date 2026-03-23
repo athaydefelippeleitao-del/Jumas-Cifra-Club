@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Logo } from './Logo';
 import { Moon, Sun, LogOut, Search, X, User } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 interface HeaderProps {
   searchQuery?: string;
@@ -26,6 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isDark, setIsDark] = useState(false);
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isDark) {
@@ -50,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Logo />
               <span className="hidden sm:inline-block text-text-secondary text-sm font-medium border-l border-border-color pl-3">
-                Cancioneiro Cifrado
+                {t('header.appTitle')}
               </span>
             </button>
           </div>
@@ -70,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onSearchFocus?.();
                     onSearchOpenChange?.(true);
                   }}
-                  placeholder="Buscar cifra ou artista..."
+                  placeholder={t('header.searchPlaceholder')}
                   className="w-full bg-bg-secondary border-none text-text-primary rounded-xl pl-12 pr-10 py-3 focus:outline-none focus:ring-1 focus:ring-jumas-green transition-all text-base font-medium placeholder:text-text-secondary/60"
                 />
                 {searchQuery && (
@@ -109,9 +111,9 @@ export const Header: React.FC<HeaderProps> = ({
                     className="flex items-center gap-3 hover:opacity-80 transition-opacity text-right"
                   >
                     <div className="flex flex-col items-end">
-                      <span className="text-sm font-medium text-text-primary truncate max-w-[100px] lg:max-w-none">Olá, {user.name}</span>
+                      <span className="text-sm font-medium text-text-primary truncate max-w-[100px] lg:max-w-none">{t('header.hello')}, {user.name}</span>
                       {user.role === 'admin' && (
-                        <span className="text-[10px] font-bold text-jumas-green uppercase tracking-wider bg-jumas-green/10 px-1.5 py-0.5 rounded">Administrador</span>
+                        <span className="text-[10px] font-bold text-jumas-green uppercase tracking-wider bg-jumas-green/10 px-1.5 py-0.5 rounded">{t('header.adminBadge')}</span>
                       )}
                     </div>
                     <div className="w-8 h-8 rounded-full overflow-hidden bg-bg-secondary border border-border-color flex items-center justify-center">
@@ -125,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <button 
                     onClick={logout}
                     className="p-2 text-text-secondary hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
-                    title="Sair"
+                    title={t('header.logoutHint')}
                   >
                     <LogOut size={18} />
                   </button>

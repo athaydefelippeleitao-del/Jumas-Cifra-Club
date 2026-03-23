@@ -4,6 +4,7 @@ import { Search, Plus, Play, FileText, Trash2, Edit2, ChevronLeft, ChevronRight,
 import { useAuth } from '../contexts/AuthContext';
 import { ChordEditor } from './ChordEditor';
 import { DeleteAcademyItemConfirmModal } from './DeleteAcademyItemConfirmModal';
+import { useTranslation } from 'react-i18next';
 
 interface AcademyItem {
   id: string;
@@ -19,6 +20,7 @@ export const AcademyView: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
 
   const [items, setItems] = useState<AcademyItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,7 +61,7 @@ export const AcademyView: React.FC = () => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        alert('A imagem deve ter no máximo 2MB.');
+        alert(t('academy.imageSizeError'));
         return;
       }
       const reader = new FileReader();
@@ -276,8 +278,8 @@ export const AcademyView: React.FC = () => {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black tracking-tighter text-text-primary">Academy</h1>
-            <p className="text-text-secondary font-medium">Tutoriais e Cifras</p>
+            <h1 className="text-3xl font-black tracking-tighter text-text-primary">{t('academy.title')}</h1>
+            <p className="text-text-secondary font-medium">{t('academy.subtitle')}</p>
           </div>
           {isAdmin && (
             <button 
@@ -297,7 +299,7 @@ export const AcademyView: React.FC = () => {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" size={20} />
           <input 
             type="text"
-            placeholder="Buscar tutoriais ou cifras..."
+            placeholder={t('academy.searchPlaceholder')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full bg-bg-secondary border border-border-color rounded-2xl pl-12 pr-4 py-4 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all"
@@ -307,7 +309,7 @@ export const AcademyView: React.FC = () => {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div className="w-12 h-12 border-4 border-jumas-green/20 border-t-jumas-green rounded-full animate-spin" />
-            <p className="text-text-secondary font-bold animate-pulse">Carregando Academy...</p>
+            <p className="text-text-secondary font-bold animate-pulse">{t('academy.loading')}</p>
           </div>
         ) : filteredItems.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -327,7 +329,7 @@ export const AcademyView: React.FC = () => {
                     {item.type === 'tutorial' ? <Play size={20} /> : <FileText size={20} />}
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-widest text-text-secondary">
-                    {item.type === 'tutorial' ? 'Tutorial' : 'Cifra'}
+                    {item.type === 'tutorial' ? t('academy.tutorial') : t('academy.chord')}
                   </span>
                 </div>
 
@@ -350,7 +352,7 @@ export const AcademyView: React.FC = () => {
                           setItemToDelete({ id: item.id, title: item.title });
                         }}
                         className="w-8 h-8 rounded-full bg-bg-primary flex items-center justify-center text-text-secondary hover:bg-red-500 hover:text-white transition-all"
-                        title="Excluir"
+                        title={t('academy.deleteTitle')}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -366,8 +368,8 @@ export const AcademyView: React.FC = () => {
         ) : (
           <div className="text-center py-20 bg-bg-secondary/30 rounded-[3rem] border border-dashed border-border-color">
             <BookOpen size={48} className="mx-auto text-text-secondary/20 mb-4" />
-            <h3 className="text-xl font-bold text-text-primary">Nenhum item encontrado</h3>
-            <p className="text-text-secondary">Tente uma busca diferente ou adicione novos conteúdos.</p>
+            <h3 className="text-xl font-bold text-text-primary">{t('academy.emptyTitle')}</h3>
+            <p className="text-text-secondary">{t('academy.emptySubtitle')}</p>
           </div>
         )}
       </div>
@@ -391,7 +393,7 @@ export const AcademyView: React.FC = () => {
             >
               <div className="p-8 border-b border-border-color flex items-center justify-between bg-bg-secondary/50">
                 <h2 className="text-2xl font-black tracking-tight text-text-primary">
-                  {editingItem ? 'Editar Conteúdo' : 'Novo Conteúdo Academy'}
+                  {editingItem ? t('academy.editTitle') : t('academy.newTitle')}
                 </h2>
                 <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-bg-secondary rounded-full transition-colors">
                   <X size={24} />
@@ -405,55 +407,55 @@ export const AcademyView: React.FC = () => {
                     onClick={() => setFormData(prev => ({ ...prev, type: 'tutorial' }))}
                     className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${formData.type === 'tutorial' ? 'bg-bg-primary text-jumas-green shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
                   >
-                    Tutorial
+                    {t('academy.tutorial')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, type: 'cifra' }))}
                     className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${formData.type === 'cifra' ? 'bg-bg-primary text-jumas-green shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
                   >
-                    Cifra
+                    {t('academy.chord')}
                   </button>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">Título</label>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">{t('academy.titleLabel')}</label>
                     <input 
                       type="text"
                       required
                       value={formData.title}
                       onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
                       className="w-full bg-bg-secondary border border-border-color rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all"
-                      placeholder="Ex: Como tocar Mater Admirabilis"
+                      placeholder={t('academy.titlePlaceholder')}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">Descrição</label>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">{t('academy.descLabel')}</label>
                     <textarea 
                       required
                       value={formData.description}
                       onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
                       className="w-full bg-bg-secondary border border-border-color rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all min-h-[100px]"
-                      placeholder="Breve descrição do conteúdo..."
+                      placeholder={t('academy.descPlaceholder')}
                     />
                   </div>
 
                   {formData.type === 'tutorial' ? (
                     <div>
-                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">URL do Vídeo (YouTube)</label>
+                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">{t('academy.videoUrlLabel')}</label>
                       <input 
                         type="url"
                         value={formData.videoUrl}
                         onChange={e => setFormData(prev => ({ ...prev, videoUrl: e.target.value }))}
                         className="w-full bg-bg-secondary border border-border-color rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-jumas-green/50 focus:border-jumas-green transition-all"
-                        placeholder="https://www.youtube.com/watch?v=..."
+                        placeholder={t('academy.videoUrlPlaceholder')}
                       />
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">Imagem da Cifra</label>
+                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">{t('academy.imageLabel')}</label>
                       <div 
                         onClick={() => fileInputRef.current?.click()}
                         className="w-full aspect-video bg-bg-secondary border-2 border-dashed border-border-color rounded-3xl flex flex-col items-center justify-center cursor-pointer hover:border-jumas-green transition-all overflow-hidden relative group"
@@ -462,14 +464,14 @@ export const AcademyView: React.FC = () => {
                           <>
                             <img src={formData.content} className="w-full h-full object-contain" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold">
-                              Alterar Imagem
+                              {t('academy.changeImage')}
                             </div>
                           </>
                         ) : (
                           <>
                             <Camera size={40} className="text-text-secondary mb-2" />
-                            <span className="text-sm text-text-secondary font-bold">Clique para fazer upload</span>
-                            <span className="text-[10px] text-text-secondary/50 mt-1">PNG, JPG ou GIF (Máx 2MB)</span>
+                            <span className="text-sm text-text-secondary font-bold">{t('academy.uploadClick')}</span>
+                            <span className="text-[10px] text-text-secondary/50 mt-1">{t('academy.uploadHint')}</span>
                           </>
                         )}
                       </div>
@@ -486,7 +488,7 @@ export const AcademyView: React.FC = () => {
                           type="text"
                           value={formData.content}
                           onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                          placeholder="Ou cole a URL da imagem aqui"
+                          placeholder={t('academy.imageOrUrl')}
                           className="w-full bg-bg-secondary border border-border-color rounded-xl pl-10 pr-4 py-2.5 text-text-primary focus:ring-2 focus:ring-jumas-green/50 outline-none transition-all text-sm"
                         />
                       </div>
@@ -495,11 +497,11 @@ export const AcademyView: React.FC = () => {
 
                   {formData.type === 'tutorial' && (
                     <div className="relative">
-                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">Conteúdo Adicional (Opcional)</label>
+                      <label className="block text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 ml-2">{t('academy.additionalContent')}</label>
                       <ChordEditor
                         value={formData.content}
                         onChange={(val) => setFormData(prev => ({ ...prev, content: val }))}
-                        placeholder="Informações extras sobre o tutorial..."
+                        placeholder={t('academy.additionalPlaceholder')}
                         className="min-h-[150px]"
                       />
                     </div>
@@ -510,7 +512,7 @@ export const AcademyView: React.FC = () => {
                   type="submit"
                   className="w-full py-5 bg-jumas-green text-white rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-jumas-green/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
                 >
-                  {editingItem ? 'Salvar Alterações' : 'Publicar Conteúdo'}
+                  {editingItem ? t('academy.saveChanges') : t('academy.publish')}
                 </button>
               </form>
             </motion.div>
