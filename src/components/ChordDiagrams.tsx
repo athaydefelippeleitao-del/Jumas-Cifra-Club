@@ -39,9 +39,25 @@ export const ChordDiagrams: React.FC<ChordDiagramsProps> = ({ chords, highlighte
     // Handle bass notes (e.g., C/G -> C)
     const baseChord = chordName.split('/')[0];
     
-    // Basic normalization: C# -> Csharp, Bb -> Bflat
-    let key = baseChord.charAt(0).toUpperCase();
-    let suffix = baseChord.slice(1);
+    // Handle Portuguese notation translation
+    const ptToEn: Record<string, string> = {
+      'Do': 'C', 'Dó': 'C', 'Re': 'D', 'Ré': 'D', 'Mi': 'E',
+      'Fa': 'F', 'Fá': 'F', 'Sol': 'G', 'La': 'A', 'Lá': 'A', 'Si': 'B'
+    };
+
+    let key = '';
+    let suffix = '';
+
+    const ptMatch = baseChord.match(/^(Do|Dó|Re|Ré|Mi|Fa|Fá|Sol|La|Lá|Si)/i);
+    if (ptMatch) {
+      const ptNote = ptMatch[0];
+      const normalizedPt = ptNote.charAt(0).toUpperCase() + ptNote.slice(1).toLowerCase();
+      key = ptToEn[normalizedPt];
+      suffix = baseChord.slice(ptNote.length);
+    } else {
+      key = baseChord.charAt(0).toUpperCase();
+      suffix = baseChord.slice(1);
+    }
     
     // Handle sharps and flats
     if (suffix.startsWith('#')) {
@@ -148,6 +164,34 @@ export const ChordDiagrams: React.FC<ChordDiagramsProps> = ({ chords, highlighte
       'Em7': {
         frets: [0, 2, 0, 0, 0, 0],
         fingers: [0, 2, 0, 0, 0, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
+      },
+      'Mi': {
+        frets: [0, 2, 2, 1, 0, 0],
+        fingers: [0, 2, 3, 1, 0, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
+      },
+      'Mi/Sol#': {
+        frets: [4, -1, 2, 4, 5, -1],
+        fingers: [1, 0, 2, 3, 4, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
+      },
+      'Mi/Fa#': {
+        frets: [2, -1, 2, 1, 0, 0],
+        fingers: [2, 0, 3, 1, 0, 0],
+        baseFret: 1,
+        barres: [],
+        capo: false
+      },
+      'Mi/Si': {
+        frets: [-1, 2, 2, 1, 0, 0],
+        fingers: [0, 2, 3, 1, 0, 0],
         baseFret: 1,
         barres: [],
         capo: false
