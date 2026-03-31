@@ -138,13 +138,22 @@ export const Songbook: React.FC = () => {
   const [showAutoScroll, setShowAutoScroll] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const isAutoScrollingRef = React.useRef(false);
+  const scrollSpeedRef = React.useRef(50);
   const accumulatedScrollRef = React.useRef(0);
   
+  const [scrollSpeed, setScrollSpeedState] = useState(50); // 1-100
+  const setScrollSpeed = (speed: number) => {
+    setScrollSpeedState(speed);
+    scrollSpeedRef.current = speed;
+  };
+
   useEffect(() => {
     isAutoScrollingRef.current = isAutoScrolling;
+    if (!isAutoScrolling) {
+      accumulatedScrollRef.current = 0;
+    }
   }, [isAutoScrolling]);
 
-  const [scrollSpeed, setScrollSpeed] = useState(50); // 1-100
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -165,12 +174,14 @@ export const Songbook: React.FC = () => {
   }, [selectedSongId]); // Re-attach when song changes
 
   useEffect(() => {
+    if (!isAutoScrolling) return;
+
     let animationFrameId: number;
     let lastTime = performance.now();
     
     const scroll = (currentTime: number) => {
       const container = scrollContainerRef.current;
-      if (isAutoScrolling && container) {
+      if (isAutoScrollingRef.current && container) {
         // Stop if not scrollable
         if (container.scrollHeight <= container.clientHeight) {
           setIsAutoScrolling(false);
@@ -183,29 +194,27 @@ export const Songbook: React.FC = () => {
         // Limit deltaTime to avoid huge jumps
         const effectiveDelta = Math.min(deltaTime, 100);
         
-        // Speed 1: ~20px per second
-        // Speed 100: ~350px per second
-        const pixelsPerSecond = 20 + (scrollSpeed * 3.3); 
+        // Revised speed formula:
+        // Speed 1: ~4px per second (very slow)
+        // Speed 100: ~350px per second (very fast)
+        const pixelsPerSecond = 4 + (scrollSpeedRef.current * 3.46); 
         const scrollAmount = (pixelsPerSecond * effectiveDelta) / 1000;
         
         accumulatedScrollRef.current += scrollAmount;
         
-        if (accumulatedScrollRef.current >= 0.5) {
+        if (accumulatedScrollRef.current >= 1) {
           const pixelsToScroll = Math.floor(accumulatedScrollRef.current);
-          if (pixelsToScroll > 0) {
-            accumulatedScrollRef.current -= pixelsToScroll;
-            
-            const startScrollTop = container.scrollTop;
-            container.scrollTop += pixelsToScroll;
-            
-            // Check if we actually moved (detect bottom or stuck)
-            // Use a small threshold for floating point precision
-            if (Math.abs(container.scrollTop - startScrollTop) < 0.1) {
-              const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 5;
-              if (isAtBottom) {
-                setIsAutoScrolling(false);
-                return;
-              }
+          accumulatedScrollRef.current -= pixelsToScroll;
+          
+          const startScrollTop = container.scrollTop;
+          container.scrollTop += pixelsToScroll;
+          
+          // Check if we actually moved (detect bottom or stuck)
+          if (Math.abs(container.scrollTop - startScrollTop) < 0.1) {
+            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 10;
+            if (isAtBottom) {
+              setIsAutoScrolling(false);
+              return;
             }
           }
         }
@@ -214,16 +223,13 @@ export const Songbook: React.FC = () => {
       }
     };
     
-    if (isAutoScrolling) {
-      lastTime = performance.now();
-      accumulatedScrollRef.current = 0;
-      animationFrameId = requestAnimationFrame(scroll);
-    }
+    lastTime = performance.now();
+    animationFrameId = requestAnimationFrame(scroll);
     
     return () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [isAutoScrolling, scrollSpeed, selectedSongId]);
+  }, [isAutoScrolling, selectedSongId]); // Only restart when toggling on or changing song
 
   useEffect(() => {
     setActiveChord(null);
