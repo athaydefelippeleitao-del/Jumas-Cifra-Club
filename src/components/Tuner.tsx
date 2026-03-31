@@ -27,6 +27,7 @@ export const Tuner: React.FC = () => {
   const animationFrameRef = useRef<number | null>(null);
   const oscillatorRef = useRef<OscillatorNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+  const pitchHistoryRef = useRef<number[]>([]);
   const [isPlayingTone, setIsPlayingTone] = useState<number | null>(null);
 
   const startListening = async () => {
@@ -39,7 +40,7 @@ export const Tuner: React.FC = () => {
       
       const source = audioContext.createMediaStreamSource(stream);
       const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 2048;
+      analyser.fftSize = 4096; // Increased from 2048 for better precision
       source.connect(analyser);
       analyserRef.current = analyser;
       
@@ -133,34 +134,61 @@ export const Tuner: React.FC = () => {
     const autoCorrelatePitch = autoCorrelate(buffer, audioContextRef.current!.sampleRate);
     
     if (autoCorrelatePitch !== -1) {
-      setPitch(autoCorrelatePitch);
-      const { noteName, centsOff } = getNoteFromFrequency(autoCorrelatePitch);
+      // Smoothing with Median Filter
+      pitchHistoryRef.current.push(autoCorrelatePitch);
+      if (pitchHistoryRef.current.length > 5) pitchHistoryRef.current.shift();
+      
+      const smoothedPitch = getMedian(pitchHistoryRef.current);
+      setPitch(smoothedPitch);
+      
+      const { noteName, centsOff } = getNoteFromFrequency(smoothedPitch);
       setNote(noteName);
       setCents(centsOff);
+    } else {
+      // Clear history if no pitch detected to avoid "sticky" values
+      pitchHistoryRef.current = [];
     }
     
     animationFrameRef.current = requestAnimationFrame(updatePitch);
   };
 
+  const getMedian = (values: number[]) => {
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
+
+  const applyHanningWindow = (buffer: Float32Array) => {
+    for (let i = 0; i < buffer.length; i++) {
+      buffer[i] *= 0.5 * (1 - Math.cos((2 * Math.PI * i) / (buffer.length - 1)));
+    }
+  };
+
   const autoCorrelate = (buffer: Float32Array, sampleRate: number) => {
     let size = buffer.length;
+    
+    // Apply Hanning Window to reduce spectral leakage
+    const windowedBuffer = new Float32Array(buffer);
+    applyHanningWindow(windowedBuffer);
+
     let rms = 0;
     for (let i = 0; i < size; i++) {
-      rms += buffer[i] * buffer[i];
+      rms += windowedBuffer[i] * windowedBuffer[i];
     }
     rms = Math.sqrt(rms / size);
-    if (rms < 0.005) return -1; // Lower threshold for sensitivity
+    if (rms < 0.005) return -1;
 
-    // Improved zero-crossing detection
-    let r1 = 0, r2 = size - 1, thres = 0.2;
+    // Improved zero-crossing detection with windowed buffer
+    let r1 = 0, r2 = size - 1, thres = 0.15;
     for (let i = 0; i < size / 2; i++) {
-      if (Math.abs(buffer[i]) < thres) { r1 = i; break; }
+      if (Math.abs(windowedBuffer[i]) < thres) { r1 = i; break; }
     }
     for (let i = 1; i < size / 2; i++) {
-      if (Math.abs(buffer[size - i]) < thres) { r2 = size - i; break; }
+      if (Math.abs(windowedBuffer[size - i]) < thres) { r2 = size - i; break; }
     }
 
-    const buf = buffer.slice(r1, r2);
+    const buf = windowedBuffer.slice(r1, r2);
     size = buf.length;
 
     const c = new Float32Array(size);
@@ -181,11 +209,13 @@ export const Tuner: React.FC = () => {
     }
     let T0 = maxpos;
 
-    // Parabolic interpolation for sub-bin accuracy
-    const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
-    const a = (x1 + x3 - 2 * x2) / 2;
-    const b = (x3 - x1) / 2;
-    if (a) T0 = T0 - b / (2 * a);
+    // Improved Parabolic interpolation for sub-bin accuracy
+    if (T0 > 0 && T0 < size - 1) {
+      const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+      const a = (x1 + x3 - 2 * x2) / 2;
+      const b = (x3 - x1) / 2;
+      if (a !== 0) T0 = T0 - b / (2 * a);
+    }
 
     const detectedFreq = sampleRate / T0;
 
@@ -251,17 +281,24 @@ export const Tuner: React.FC = () => {
         {/* Strings Visualization */}
         <div className="absolute inset-0 flex justify-center gap-6 sm:gap-8 md:gap-12 px-4 pointer-events-none">
           {TUNING_DATA.map((s, idx) => (
-            <div 
-              key={idx} 
-              className={`w-[1px] h-full bg-gradient-to-b from-border-color via-border-color/50 to-transparent relative transition-all duration-500 ${selectedString === s.string ? 'bg-jumas-green/40 w-[2px]' : ''}`}
-            >
-              {selectedString === s.string && (
+            <AnimatePresence key={idx}>
+              {(mode === 'chromatic' || selectedString === s.string) && (
                 <motion.div 
-                  layoutId="string-glow"
-                  className="absolute inset-0 bg-jumas-green/20 blur-sm"
-                />
+                  initial={{ opacity: 0, scaleY: 0 }}
+                  animate={{ opacity: 1, scaleY: 1 }}
+                  exit={{ opacity: 0, scaleY: 0 }}
+                  transition={{ duration: 0.4, ease: "circOut" }}
+                  className={`w-[1px] h-full bg-gradient-to-b from-border-color via-border-color/50 to-transparent relative origin-top ${selectedString === s.string ? 'bg-jumas-green/40 w-[2px]' : ''}`}
+                >
+                  {selectedString === s.string && (
+                    <motion.div 
+                      layoutId="string-glow"
+                      className="absolute inset-0 bg-jumas-green/20 blur-sm"
+                    />
+                  )}
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
           ))}
         </div>
 
