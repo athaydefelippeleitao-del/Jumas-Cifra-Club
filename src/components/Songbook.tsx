@@ -210,6 +210,18 @@ export const Songbook: React.FC = () => {
             container.scrollBy(0, pixelsToScroll);
           }
           
+          // Fallback: search for scrollable parent
+          if (container.scrollTop === startScrollTop) {
+            let parent = container.parentElement;
+            while (parent && parent !== document.body) {
+              if (parent.scrollHeight > parent.clientHeight) {
+                parent.scrollBy(0, pixelsToScroll);
+                break;
+              }
+              parent = parent.parentElement;
+            }
+          }
+          
           hasStartedScrolling = true;
           
           if (Math.abs(container.scrollTop - startScrollTop) < 0.1 && hasStartedScrolling) {
@@ -1584,7 +1596,7 @@ export const Songbook: React.FC = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.02 }}
               transition={{ duration: 0.2 }}
-              className="flex flex-col h-full relative"
+              className="flex flex-col h-full min-h-0 relative"
             >
               <div className="p-3 md:p-6 border-b border-border-color bg-bg-elevated/80 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 sticky top-0 z-10">
                 <div className="flex items-center gap-3 md:gap-4 overflow-hidden w-full md:flex-1">
