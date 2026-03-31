@@ -184,7 +184,6 @@ export const Songbook: React.FC = () => {
       const container = scrollContainerRef.current;
       
       if (isAutoScrolling && container) {
-        // Ensure container is actually visible
         if (container.clientHeight === 0) {
           animationFrameId = requestAnimationFrame(scroll);
           return;
@@ -204,22 +203,26 @@ export const Songbook: React.FC = () => {
           accumulatedScrollRef.current -= pixelsToScroll;
           
           const startScrollTop = container.scrollTop;
+          
+          // Use multiple methods for maximum compatibility
           container.scrollTop += pixelsToScroll;
+          if (container.scrollTop === startScrollTop) {
+            container.scrollBy(0, pixelsToScroll);
+          }
+          
           hasStartedScrolling = true;
           
-          // Check if we actually moved (detect bottom or stuck)
           if (Math.abs(container.scrollTop - startScrollTop) < 0.1 && hasStartedScrolling) {
-            // Log if we are stuck but DON'T stop automatically for now
-            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
-            if (isAtBottom) {
-              console.log('Auto-scroll: Reached bottom (automatic stop disabled for debugging)');
+            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 5;
+            if (isAtBottom && accumulatedScrollRef.current > 5) { // Only stop if stuck for a bit
+              setIsAutoScrolling(false);
+              return;
             }
           }
         }
         
         animationFrameId = requestAnimationFrame(scroll);
       } else if (isAutoScrolling && container) {
-        // Keep the loop alive if we are just waiting for a Ref sync or something
         animationFrameId = requestAnimationFrame(scroll);
       }
     };
@@ -1702,7 +1705,7 @@ export const Songbook: React.FC = () => {
               </div>
               <div 
                 ref={scrollContainerRef}
-                className="p-5 md:p-8 overflow-y-auto flex-1 min-h-0 custom-scrollbar bg-bg-secondary/20 pb-32 md:pb-8"
+                className={`p-5 md:p-8 overflow-y-auto flex-1 min-h-0 custom-scrollbar bg-bg-secondary/20 pb-32 md:pb-8 transition-colors duration-500 ${isAutoScrolling ? 'ring-1 ring-jumas-green/10 bg-jumas-green/[0.02]' : ''}`}
               >
                 <div className="max-w-2xl mx-auto">
                   {selectedArtist && (
