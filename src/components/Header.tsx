@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className="flex items-center gap-3 hover:opacity-80 transition-opacity"
             >
-              <Logo useImageLogo={true} showText={false} />
+              <Logo />
               <span className="hidden sm:inline-block text-text-secondary text-sm font-medium border-l border-border-color pl-3">
                 {t('header.appTitle')}
               </span>

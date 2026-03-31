@@ -139,7 +139,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, isFullScr
                       referrerPolicy="no-referrer"
                     />
                   </motion.div>
-                  <Logo size={80} animated={true} useImageLogo={true} className="flex-col gap-4" />
+                  <Logo size={80} animated={true} className="flex-col gap-4" />
                 </div>
               </div>
 

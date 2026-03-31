@@ -89,7 +89,7 @@ export const LoadingScreen: React.FC = () => {
                   referrerPolicy="no-referrer"
                 />
               </motion.div>
-              <Logo size={140} animated={true} useImageLogo={true} className="mb-12 flex-col gap-8" />
+              <Logo size={140} animated={true} className="mb-12 flex-col gap-8" />
             </div>
           </div>
           
