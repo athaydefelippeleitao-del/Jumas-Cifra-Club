@@ -176,12 +176,24 @@ export const Songbook: React.FC = () => {
     let animationFrameId: number;
     let lastTime = performance.now();
     
+    // We use a flag to avoid stopping at the very start if the scroll position is exactly at the end
+    // (though that shouldn't happen usually)
+    let hasStartedScrolling = false;
+
     const scroll = (currentTime: number) => {
       const container = scrollContainerRef.current;
-      if (isAutoScrolling && container) {
+      
+      // Use both state and Ref for safety
+      if (isAutoScrolling && isAutoScrollingRef.current && container) {
+        
+        // Ensure container is actually visible and has content
+        if (container.clientHeight === 0) {
+          animationFrameId = requestAnimationFrame(scroll);
+          return;
+        }
+
         // Stop if not scrollable (with tolerance)
-        if (container.scrollHeight <= container.clientHeight + 2) {
-          console.log('Auto-scroll: Container not scrollable');
+        if (container.scrollHeight <= container.clientHeight + 4) {
           setIsAutoScrolling(false);
           return;
         }
@@ -190,7 +202,6 @@ export const Songbook: React.FC = () => {
         lastTime = currentTime;
         
         const effectiveDelta = Math.min(deltaTime, 100);
-        
         const pixelsPerSecond = 4 + (scrollSpeedRef.current * 3.46); 
         const scrollAmount = (pixelsPerSecond * effectiveDelta) / 1000;
         
@@ -202,13 +213,12 @@ export const Songbook: React.FC = () => {
           
           const startScrollTop = container.scrollTop;
           container.scrollTop += pixelsToScroll;
+          hasStartedScrolling = true;
           
           // Check if we actually moved (detect bottom or stuck)
-          if (Math.abs(container.scrollTop - startScrollTop) < 0.1) {
-            // Check if we are truly at the bottom
-            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+          if (Math.abs(container.scrollTop - startScrollTop) < 0.1 && hasStartedScrolling) {
+            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 4;
             if (isAtBottom) {
-              console.log('Auto-scroll: Reached bottom');
               setIsAutoScrolling(false);
               return;
             }
@@ -216,11 +226,13 @@ export const Songbook: React.FC = () => {
         }
         
         animationFrameId = requestAnimationFrame(scroll);
+      } else if (isAutoScrolling && container) {
+        // Keep the loop alive if we are just waiting for a Ref sync or something
+        animationFrameId = requestAnimationFrame(scroll);
       }
     };
     
     lastTime = performance.now();
-    // Don't reset accumulatedScrollRef.current = 0 here to maintain progress if toggled quickly
     animationFrameId = requestAnimationFrame(scroll);
     
     return () => {
@@ -1978,7 +1990,7 @@ export const Songbook: React.FC = () => {
                 <span className="text-[9px] text-text-secondary font-medium uppercase leading-none">{isAutoScrolling ? 'Ativa' : 'Pausada'}</span>
               </div>
               <button 
-                onClick={() => setIsAutoScrolling(!isAutoScrolling)}
+                onClick={() => setIsAutoScrolling(prev => !prev)}
                 className={`p-3 rounded-full ${isAutoScrolling ? 'bg-jumas-green text-white shadow-lg shadow-jumas-green/20' : 'bg-bg-secondary text-text-primary'} hover:scale-110 active:scale-95 transition-all`}
                 title={isAutoScrolling ? "Parar rolagem" : "Iniciar rolagem"}
               >
