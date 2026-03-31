@@ -25,6 +25,9 @@ export const Tuner: React.FC = () => {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const oscillatorRef = useRef<OscillatorNode | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const [isPlayingTone, setIsPlayingTone] = useState<number | null>(null);
 
   const startListening = async () => {
     try {
@@ -63,12 +66,61 @@ export const Tuner: React.FC = () => {
       streamRef.current.getTracks().forEach(track => track.stop());
     }
     if (audioContextRef.current) {
-      audioContextRef.current.close();
+      // Don't close if we are still playing tones
+      if (!isPlayingTone) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
     }
     setIsListening(false);
     setPitch(null);
     setNote(null);
     setCents(0);
+  };
+
+  const playNote = (freq: number, stringIdx: number) => {
+    if (isPlayingTone === stringIdx) {
+      stopNote();
+      return;
+    }
+
+    stopNote();
+    
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+
+    const ctx = audioContextRef.current;
+    if (ctx.state === 'suspended') ctx.resume();
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle'; // Smoother than square/saw
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.1);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    
+    oscillatorRef.current = osc;
+    gainNodeRef.current = gain;
+    setIsPlayingTone(stringIdx);
+  };
+
+  const stopNote = () => {
+    if (oscillatorRef.current && gainNodeRef.current) {
+      const ctx = audioContextRef.current!;
+      gainNodeRef.current.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.1);
+      oscillatorRef.current.stop(ctx.currentTime + 0.15);
+      oscillatorRef.current = null;
+      gainNodeRef.current = null;
+    }
+    setIsPlayingTone(null);
   };
 
   const updatePitch = () => {
@@ -97,20 +149,15 @@ export const Tuner: React.FC = () => {
       rms += buffer[i] * buffer[i];
     }
     rms = Math.sqrt(rms / size);
-    if (rms < 0.01) return -1;
+    if (rms < 0.005) return -1; // Lower threshold for sensitivity
 
+    // Improved zero-crossing detection
     let r1 = 0, r2 = size - 1, thres = 0.2;
     for (let i = 0; i < size / 2; i++) {
-      if (Math.abs(buffer[i]) < thres) {
-        r1 = i;
-        break;
-      }
+      if (Math.abs(buffer[i]) < thres) { r1 = i; break; }
     }
     for (let i = 1; i < size / 2; i++) {
-      if (Math.abs(buffer[size - i]) < thres) {
-        r2 = size - i;
-        break;
-      }
+      if (Math.abs(buffer[size - i]) < thres) { r2 = size - i; break; }
     }
 
     const buf = buffer.slice(r1, r2);
@@ -134,12 +181,26 @@ export const Tuner: React.FC = () => {
     }
     let T0 = maxpos;
 
+    // Parabolic interpolation for sub-bin accuracy
     const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
     const a = (x1 + x3 - 2 * x2) / 2;
     const b = (x3 - x1) / 2;
     if (a) T0 = T0 - b / (2 * a);
 
-    return sampleRate / T0;
+    const detectedFreq = sampleRate / T0;
+
+    // Target Filtering for specific strings
+    if (mode === 'string-by-string' && selectedString !== null) {
+      const target = TUNING_DATA.find(s => s.string === selectedString);
+      if (target) {
+        // Only allow frequencies within ~2 semitons of target
+        const minFreq = target.freq * Math.pow(2, -2.5 / 12);
+        const maxFreq = target.freq * Math.pow(2, 2.5 / 12);
+        if (detectedFreq < minFreq || detectedFreq > maxFreq) return -1;
+      }
+    }
+
+    return detectedFreq;
   };
 
   const getNoteFromFrequency = (frequency: number) => {
@@ -151,7 +212,10 @@ export const Tuner: React.FC = () => {
   };
 
   useEffect(() => {
-    return () => stopListening();
+    return () => {
+      stopNote();
+      stopListening();
+    };
   }, []);
 
   const getTunerColor = () => {
@@ -277,11 +341,15 @@ export const Tuner: React.FC = () => {
               <div key={s.string} className="flex flex-col items-center gap-2 flex-1">
                 <button
                   onClick={() => {
-                    setSelectedString(s.string);
-                    if (!isListening) startListening();
+                    if (selectedString === s.string) {
+                      playNote(s.freq, s.string);
+                    } else {
+                      setSelectedString(s.string);
+                      if (!isListening) startListening();
+                    }
                   }}
                   className={`relative w-10 h-14 sm:w-12 sm:h-16 md:w-14 md:h-20 flex items-center justify-center transition-all duration-300 group ${
-                    selectedString === s.string ? 'scale-110' : 'hover:scale-105'
+                    selectedString === s.string ? 'scale-110' : 'hover:scale-105 opacity-70'
                   }`}
                 >
                   {/* Teardrop Shape */}
@@ -295,6 +363,15 @@ export const Tuner: React.FC = () => {
                     <span className={`text-xs sm:text-sm md:text-base font-black transition-colors ${selectedString === s.string ? 'text-jumas-green' : 'text-text-secondary'}`}>
                       {s.note[0]}<sub className="text-[9px] sm:text-[10px]">{s.note[1]}</sub>
                     </span>
+                    {selectedString === s.string && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className={`mt-0.5 ${isPlayingTone === s.string ? 'text-jumas-green' : 'text-text-secondary/40'}`}
+                      >
+                        <Volume2 size={12} fill={isPlayingTone === s.string ? 'currentColor' : 'none'} />
+                      </motion.div>
+                    )}
                   </div>
                 </button>
                 <span className={`text-[10px] sm:text-xs font-bold transition-colors ${selectedString === s.string ? 'text-jumas-green' : 'text-text-secondary'}`}>
