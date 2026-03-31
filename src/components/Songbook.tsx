@@ -149,9 +149,6 @@ export const Songbook: React.FC = () => {
 
   useEffect(() => {
     isAutoScrollingRef.current = isAutoScrolling;
-    if (!isAutoScrolling) {
-      accumulatedScrollRef.current = 0;
-    }
   }, [isAutoScrolling]);
 
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -181,9 +178,10 @@ export const Songbook: React.FC = () => {
     
     const scroll = (currentTime: number) => {
       const container = scrollContainerRef.current;
-      if (isAutoScrollingRef.current && container) {
-        // Stop if not scrollable
-        if (container.scrollHeight <= container.clientHeight) {
+      if (isAutoScrolling && container) {
+        // Stop if not scrollable (with tolerance)
+        if (container.scrollHeight <= container.clientHeight + 2) {
+          console.log('Auto-scroll: Container not scrollable');
           setIsAutoScrolling(false);
           return;
         }
@@ -191,12 +189,8 @@ export const Songbook: React.FC = () => {
         const deltaTime = currentTime - lastTime;
         lastTime = currentTime;
         
-        // Limit deltaTime to avoid huge jumps
         const effectiveDelta = Math.min(deltaTime, 100);
         
-        // Revised speed formula:
-        // Speed 1: ~4px per second (very slow)
-        // Speed 100: ~350px per second (very fast)
         const pixelsPerSecond = 4 + (scrollSpeedRef.current * 3.46); 
         const scrollAmount = (pixelsPerSecond * effectiveDelta) / 1000;
         
@@ -211,8 +205,10 @@ export const Songbook: React.FC = () => {
           
           // Check if we actually moved (detect bottom or stuck)
           if (Math.abs(container.scrollTop - startScrollTop) < 0.1) {
-            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 10;
+            // Check if we are truly at the bottom
+            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
             if (isAtBottom) {
+              console.log('Auto-scroll: Reached bottom');
               setIsAutoScrolling(false);
               return;
             }
@@ -224,6 +220,7 @@ export const Songbook: React.FC = () => {
     };
     
     lastTime = performance.now();
+    // Don't reset accumulatedScrollRef.current = 0 here to maintain progress if toggled quickly
     animationFrameId = requestAnimationFrame(scroll);
     
     return () => {
