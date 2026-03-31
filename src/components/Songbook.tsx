@@ -183,18 +183,10 @@ export const Songbook: React.FC = () => {
     const scroll = (currentTime: number) => {
       const container = scrollContainerRef.current;
       
-      // Use both state and Ref for safety
-      if (isAutoScrolling && isAutoScrollingRef.current && container) {
-        
-        // Ensure container is actually visible and has content
+      if (isAutoScrolling && container) {
+        // Ensure container is actually visible
         if (container.clientHeight === 0) {
           animationFrameId = requestAnimationFrame(scroll);
-          return;
-        }
-
-        // Stop if not scrollable (with tolerance)
-        if (container.scrollHeight <= container.clientHeight + 4) {
-          setIsAutoScrolling(false);
           return;
         }
 
@@ -217,10 +209,10 @@ export const Songbook: React.FC = () => {
           
           // Check if we actually moved (detect bottom or stuck)
           if (Math.abs(container.scrollTop - startScrollTop) < 0.1 && hasStartedScrolling) {
-            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 4;
+            // Log if we are stuck but DON'T stop automatically for now
+            const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
             if (isAtBottom) {
-              setIsAutoScrolling(false);
-              return;
+              console.log('Auto-scroll: Reached bottom (automatic stop disabled for debugging)');
             }
           }
         }
@@ -1542,7 +1534,7 @@ export const Songbook: React.FC = () => {
       </div>
 
       {/* Song Details */}
-      <div className={`flex-1 bg-bg-elevated md:rounded-3xl md:border border-border-color md:shadow-sm flex flex-col overflow-hidden ${!selectedSongId && !isPdfActive && !selectedArtistProfileId ? 'hidden md:flex' : 'flex'} h-full pb-16 md:pb-0`}>
+      <div className={`flex-1 min-h-0 bg-bg-elevated md:rounded-3xl md:border border-border-color md:shadow-sm flex flex-col overflow-hidden ${!selectedSongId && !isPdfActive && !selectedArtistProfileId ? 'hidden md:flex' : 'flex'} h-full pb-16 md:pb-0`}>
         <AnimatePresence mode="wait">
           {isPdfActive && activeSongbook?.pdfUrl ? (
             <motion.div
@@ -1710,7 +1702,7 @@ export const Songbook: React.FC = () => {
               </div>
               <div 
                 ref={scrollContainerRef}
-                className="p-5 md:p-8 overflow-y-auto flex-1 custom-scrollbar bg-bg-secondary/20 pb-32 md:pb-8"
+                className="p-5 md:p-8 overflow-y-auto flex-1 min-h-0 custom-scrollbar bg-bg-secondary/20 pb-32 md:pb-8"
               >
                 <div className="max-w-2xl mx-auto">
                   {selectedArtist && (
